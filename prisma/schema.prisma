@@ -1,0 +1,645 @@
+// This is your Prisma schema file
+// QQMIQ — Qashqadaryo Qurilish Materiallari Ishlab Chiqaruvchilari Uyushmasi
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─── ENUMS ────────────────────────────────────────────────────────────────────
+
+enum MemberType {
+  A // Asosiy a'zo — ishlab chiqaruvchi (5 mln so'm/yil)
+  B // Tarmoq a'zosi — xom ashyo yetkazuvchi (2 mln so'm/yil)
+  V // Assotsiatlashgan — logistika, podratchi (500 ming so'm/yil)
+  K // Kuzatuvchi — strategik hamkor, baddalsiz (Conch va b.)
+  O // O'quv muassasasi — universitetlar, baddalsiz
+}
+
+enum MemberStatus {
+  ACTIVE
+  PENDING
+  SUSPENDED // Baddal to'lanmagan (180+ kun)
+  EXPELLED  // Kengash chiqargan
+  WITHDRAWN // O'z xohishi
+}
+
+enum DueStatus {
+  PENDING
+  PAID
+  OVERDUE
+  WAIVED // Kengash kechirgan
+}
+
+enum PaymentProvider {
+  PAYME
+  CLICK
+  CASH
+  TRANSFER
+}
+
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  CANCELLED
+  REFUNDED
+}
+
+enum ProcurementStatus {
+  COLLECTING // A'zolar qo'shilmoqda
+  TENDERING  // Yetkazuvchilar taklif berayapti
+  AWARDED    // Yetkazuvchi tanlandi
+  COMPLETED
+  CANCELLED
+}
+
+enum CertType {
+  OZDST
+  GOST
+  CE
+  ISO_9001
+  ISO_14001
+  OTHER
+}
+
+enum CertStatus {
+  ACTIVE
+  EXPIRED
+  SUSPENDED
+}
+
+enum MeetingType {
+  ANNUAL    // Umumiy yig'ilish
+  COUNCIL   // Kengash
+  EMERGENCY // Favqulodda
+  COMMISSION
+}
+
+enum MeetingStatus {
+  PLANNED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum VoteChoice {
+  FOR
+  AGAINST
+  ABSTAIN
+}
+
+enum ExportStatus {
+  COLLECTING
+  CONFIRMED
+  CUSTOMS
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum IssueCategory {
+  GAZ        // Tabiiy gaz ta'minoti
+  KREDIT     // Kredit/moliya
+  BOJXONA    // Bojxona/eksport
+  LOGISTIKA  // Transport/logistika
+  SERTIFIKAT // Sifat/sertifikat
+  SOLIQ      // Soliq
+  XOMASHYO   // Xom ashyo
+  BOSHQA
+}
+
+enum IssuePriority {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+enum IssueStatus {
+  OPEN
+  IN_REVIEW  // Komissiya ko'rib chiqmoqda
+  ESCALATED  // Hokimiyat/yuqoriga olib chiqildi
+  RESOLVED
+  REJECTED
+}
+
+enum ProjectStatus {
+  PLANNING
+  TENDERING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+enum ExpenseDir {
+  INCOME  // Kirim
+  OUTCOME // Chiqim
+}
+
+enum TrainingType {
+  SEMINAR
+  ONLINE
+  CERT_COURSE // Sertifikat kursi
+  WORKSHOP
+}
+
+enum CampaignStatus {
+  PLANNED
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+// ─── MODELS ───────────────────────────────────────────────────────────────────
+
+model Member {
+  id              String       @id @default(uuid())
+  inn             String       @unique
+  companyName     String
+  companyNameUz   String?
+  type            MemberType
+  status          MemberStatus @default(PENDING)
+  district        String
+  city            String?
+  address         String?
+  phone           String
+  email           String?
+  directorName    String?
+  telegramId      String?      @unique
+  telegramUsername String?
+  products        String[]
+  capacityVolume  Decimal?     // Yillik ishlab chiqarish quvvati (hajm)
+  capacityValue   BigInt?      // Yillik quvvat (qiymat, ming so'm)
+  rawMaterials    String[]     // Ehtiyoj bo'lgan xom ashyo
+  joinedAt        DateTime?
+  notes           String?
+  createdAt       DateTime     @default(now())
+  updatedAt       DateTime     @updatedAt
+
+  contacts            Contact[]
+  dues                MemberDue[]
+  documents           Document[]
+  certifications      Certification[]
+  procOrders          ProcurementOrder[]
+  exportItems         ExportOrderItem[]
+  votes               Vote[]
+  payments            Payment[]
+  productCatalog      Product[]
+  issues              Issue[]
+  issueUpvotes        IssueUpvote[]
+  projectParts        ProjectParticipant[]
+  trainingEnrolls     TrainingEnrollment[]
+  serviceRequests     ServiceRequest[]
+
+  @@index([type, status])
+  @@index([district])
+  @@index([telegramId])
+  @@map("members")
+}
+
+model Contact {
+  id         String  @id @default(uuid())
+  memberId   String
+  member     Member  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  name       String
+  role       String
+  phone      String
+  email      String?
+  isPrimary  Boolean @default(false)
+  telegramId String?
+
+  @@map("contacts")
+}
+
+model MemberDue {
+  id        String    @id @default(uuid())
+  memberId  String
+  member    Member    @relation(fields: [memberId], references: [id])
+  year      Int
+  amount    BigInt
+  status    DueStatus @default(PENDING)
+  dueDate   DateTime
+  paidAt    DateTime?
+  paymentId String?   @unique
+  payment   Payment?  @relation(fields: [paymentId], references: [id])
+  createdAt DateTime  @default(now())
+
+  @@unique([memberId, year])
+  @@index([status, dueDate])
+  @@map("member_dues")
+}
+
+model Payment {
+  id           String          @id @default(uuid())
+  memberId     String
+  member       Member          @relation(fields: [memberId], references: [id])
+  amount       BigInt
+  provider     PaymentProvider
+  externalId   String?         @unique
+  status       PaymentStatus   @default(PENDING)
+  description  String?
+  metadata     Json?
+  createdAt    DateTime        @default(now())
+  completedAt  DateTime?
+  due          MemberDue?
+
+  @@index([memberId, status])
+  @@map("payments")
+}
+
+model Document {
+  id          String   @id @default(uuid())
+  memberId    String
+  member      Member   @relation(fields: [memberId], references: [id])
+  name        String
+  type        String   // "litsenziya", "davlat_royxati", "sertifikat" va b.
+  url         String   // MinIO URL
+  uploadedAt  DateTime @default(now())
+
+  @@map("documents")
+}
+
+model Certification {
+  id          String     @id @default(uuid())
+  memberId    String
+  member      Member     @relation(fields: [memberId], references: [id])
+  type        CertType
+  number      String
+  issuedBy    String
+  issuedAt    DateTime
+  expiresAt   DateTime
+  product     String
+  documentUrl String?
+  status      CertStatus @default(ACTIVE)
+  alertSent   Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+
+  @@index([expiresAt, status])
+  @@map("certifications")
+}
+
+model ProcurementRequest {
+  id          String            @id @default(uuid())
+  title       String
+  material    String
+  unit        String
+  minQuantity Decimal
+  deadline    DateTime
+  status      ProcurementStatus @default(COLLECTING)
+  createdById String
+  notes       String?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+
+  orders      ProcurementOrder[]
+  offers      SupplierOffer[]
+
+  @@map("procurement_requests")
+}
+
+model ProcurementOrder {
+  id          String             @id @default(uuid())
+  requestId   String
+  request     ProcurementRequest @relation(fields: [requestId], references: [id])
+  memberId    String
+  member      Member             @relation(fields: [memberId], references: [id])
+  quantity    Decimal
+  confirmedAt DateTime?
+  createdAt   DateTime           @default(now())
+
+  @@unique([requestId, memberId])
+  @@map("procurement_orders")
+}
+
+model SupplierOffer {
+  id            String             @id @default(uuid())
+  requestId     String
+  request       ProcurementRequest @relation(fields: [requestId], references: [id])
+  supplierName  String
+  supplierPhone String?
+  pricePerUnit  BigInt
+  totalQuantity Decimal
+  deliveryDays  Int
+  notes         String?
+  isSelected    Boolean            @default(false)
+  createdAt     DateTime           @default(now())
+
+  @@map("supplier_offers")
+}
+
+model Meeting {
+  id          String        @id @default(uuid())
+  type        MeetingType
+  title       String
+  agenda      String?
+  scheduledAt DateTime
+  location    String?
+  isOnline    Boolean       @default(false)
+  meetLink    String?
+  quorum      Int?
+  status      MeetingStatus @default(PLANNED)
+  protocol    String?
+  createdAt   DateTime      @default(now())
+
+  votes       Vote[]
+  resolutions Resolution[]
+
+  @@map("meetings")
+}
+
+model Resolution {
+  id        String      @id @default(uuid())
+  meetingId String
+  meeting   Meeting     @relation(fields: [meetingId], references: [id])
+  text      String
+  result    VoteChoice?
+  votes     Vote[]
+
+  @@map("resolutions")
+}
+
+model Vote {
+  id           String     @id @default(uuid())
+  meetingId    String
+  meeting      Meeting    @relation(fields: [meetingId], references: [id])
+  resolutionId String
+  resolution   Resolution @relation(fields: [resolutionId], references: [id])
+  memberId     String
+  member       Member     @relation(fields: [memberId], references: [id])
+  choice       VoteChoice
+  votedAt      DateTime   @default(now())
+
+  @@unique([meetingId, memberId, resolutionId])
+  @@map("votes")
+}
+
+model ExportOrder {
+  id            String       @id @default(uuid())
+  destination   String
+  product       String
+  totalVolume   Decimal
+  unit          String
+  departureDate DateTime?
+  status        ExportStatus @default(COLLECTING)
+  notes         String?
+  createdAt     DateTime     @default(now())
+
+  items         ExportOrderItem[]
+
+  @@map("export_orders")
+}
+
+model ExportOrderItem {
+  id           String      @id @default(uuid())
+  orderId      String
+  order        ExportOrder @relation(fields: [orderId], references: [id])
+  memberId     String
+  member       Member      @relation(fields: [memberId], references: [id])
+  quantity     Decimal
+  pricePerUnit BigInt?
+  createdAt    DateTime    @default(now())
+
+  @@unique([orderId, memberId])
+  @@map("export_order_items")
+}
+
+model NotificationLog {
+  id          String   @id @default(uuid())
+  memberId    String?
+  telegramId  String?
+  message     String
+  type        String
+  sentAt      DateTime @default(now())
+  isSuccess   Boolean
+  errorMsg    String?
+
+  @@map("notification_logs")
+}
+
+// ─── Mahsulotlar katalogi ───────────────────────────────────────────────────
+model Product {
+  id        String   @id @default(uuid())
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  name      String   // "Sement M400", "Pishiq g'isht M100"
+  category  String   // Bilimlar bazasidagi mahsulot turi
+  skuCode   String?  // TIF TN kod
+  unit      String   // tonna / m3 / dona
+  capacity  Decimal? // Yillik quvvat
+  priceFrom BigInt?  // Narx (so'm), ixtiyoriy
+  certified Boolean  @default(false)
+  photoUrl  String?
+  inStock   Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([category])
+  @@index([memberId])
+  @@map("products")
+}
+
+// ─── Muammolar kanali ─────────────────────────────────────────────────────────
+model Issue {
+  id          String        @id @default(uuid())
+  memberId    String
+  member      Member        @relation(fields: [memberId], references: [id])
+  category    IssueCategory
+  title       String
+  description String
+  priority    IssuePriority @default(MEDIUM)
+  status      IssueStatus   @default(OPEN)
+  votesCount  Int           @default(0) // Boshqa a'zolar "men ham" ovozi
+  assignedTo  String?                   // Mas'ul komissiya/shaxs
+  resolution  String?
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+
+  upvotes     IssueUpvote[]
+
+  @@index([category, status])
+  @@index([status, priority])
+  @@map("issues")
+}
+
+model IssueUpvote {
+  id        String   @id @default(uuid())
+  issueId   String
+  issue     Issue    @relation(fields: [issueId], references: [id], onDelete: Cascade)
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id])
+  createdAt DateTime @default(now())
+
+  @@unique([issueId, memberId])
+  @@index([memberId])
+  @@map("issue_upvotes")
+}
+
+// ─── Mega loyihalar (konsorsium) ───────────────────────────────────────────────
+model MegaProject {
+  id           String               @id @default(uuid())
+  title        String
+  customer     String?              // Buyurtmachi
+  totalValue   BigInt?              // So'mda
+  deadline     DateTime?
+  status       ProjectStatus        @default(PLANNING)
+  description  String?
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @updatedAt
+
+  participants ProjectParticipant[]
+
+  @@index([status])
+  @@map("mega_projects")
+}
+
+model ProjectParticipant {
+  id        String      @id @default(uuid())
+  projectId String
+  project   MegaProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  memberId  String
+  member    Member      @relation(fields: [memberId], references: [id])
+  role      String      // "beton", "g'isht", "logistika"
+  sharePct  Decimal?    // Ulush %
+  amount    BigInt?     // So'mda
+  createdAt DateTime    @default(now())
+
+  @@unique([projectId, memberId])
+  @@map("project_participants")
+}
+
+// ─── Harajatlar shaffofligi ─────────────────────────────────────────────────
+model Expense {
+  id          String     @id @default(uuid())
+  category    String     // "laboratoriya", "marketing", "ma'muriy"
+  title       String
+  amount      BigInt     // So'mda
+  direction   ExpenseDir // INCOME | OUTCOME
+  source      String?    // badal / grant / komissiya
+  documentUrl String?    // Hujjat (chek/shartnoma)
+  approvedBy  String?    // Qaror/yig'ilish ID
+  spentAt     DateTime
+  createdAt   DateTime   @default(now())
+
+  @@index([category, spentAt])
+  @@index([direction, spentAt])
+  @@map("expenses")
+}
+
+// ─── Kadr tayyorlash ───────────────────────────────────────────────────────────
+model Training {
+  id           String               @id @default(uuid())
+  title        String
+  type         TrainingType
+  partnerOrg   String?              // O'zstandart, universitet
+  startDate    DateTime
+  durationDays Int?
+  capacity     Int?
+  materialsUrl String?
+  createdAt    DateTime             @default(now())
+
+  enrollments  TrainingEnrollment[]
+
+  @@map("trainings")
+}
+
+model TrainingEnrollment {
+  id           String   @id @default(uuid())
+  trainingId   String
+  training     Training @relation(fields: [trainingId], references: [id], onDelete: Cascade)
+  memberId     String
+  member       Member   @relation(fields: [memberId], references: [id])
+  attendeeName String
+  completed    Boolean  @default(false)
+  certIssued   Boolean  @default(false)
+  createdAt    DateTime @default(now())
+
+  @@unique([trainingId, memberId, attendeeName])
+  @@map("training_enrollments")
+}
+
+// ─── Umumiy marketing ───────────────────────────────────────────────────────
+model MarketingCampaign {
+  id         String         @id @default(uuid())
+  title      String
+  channel    String         // OAV / ko'rgazma / onlayn
+  budget     BigInt?
+  pq365Cover Boolean        @default(false) // PQ-365 kompensatsiyasiga kiritilganmi
+  startDate  DateTime?
+  endDate    DateTime?
+  status     CampaignStatus @default(PLANNED)
+  notes      String?
+  createdAt  DateTime       @default(now())
+
+  @@map("marketing_campaigns")
+}
+
+// ─── Xizmatlar markazi (Ustav 2.2: umumiy professional xizmatlar) ───────────
+enum ServiceCategory {
+  YURIDIK         // Yuridik konsultatsiya
+  BUXGALTERIYA    // Buxgalteriya, IFRS
+  SUGURTA         // Sug'urta
+  IT              // Raqamlashtirish, IT
+  SERTIFIKAT      // Sertifikatlash konsultatsiyasi
+  LABORATORIYA    // Laboratoriya / metrologiya
+  EKSPORT         // Eksport ko'magi
+  MARKETING       // Marketing/reklama
+  KADRLAR         // Kadr tayyorlash
+  YONGIN          // Mehnat va yong'in xavfsizligi
+  BOSHQA
+}
+
+enum ServiceRequestStatus {
+  NEW           // Yangi ariza
+  ACCEPTED      // Qabul qilindi
+  IN_PROGRESS   // Bajarilmoqda
+  COMPLETED     // Bajarildi
+  REJECTED      // Rad etildi
+  CANCELLED     // A'zo bekor qildi
+}
+
+enum BillingType {
+  ABONEMENT     // Oylik abonement
+  PER_REQUEST   // Har ariza uchun
+  FREE          // Bepul (a'zolik bonus)
+}
+
+model Service {
+  id          String          @id @default(uuid())
+  name        String
+  category    ServiceCategory
+  description String
+  billingType BillingType     @default(PER_REQUEST)
+  priceFrom   BigInt?         // boshlanish narxi (so'm), ixtiyoriy
+  provider    String?         // xizmatni ko'rsatuvchi (uyushma yoki tashqi sherik)
+  isActive    Boolean         @default(true)
+  createdAt   DateTime        @default(now())
+  updatedAt   DateTime        @updatedAt
+
+  requests    ServiceRequest[]
+
+  @@index([category, isActive])
+  @@map("services")
+}
+
+model ServiceRequest {
+  id         String                @id @default(uuid())
+  serviceId  String
+  service    Service               @relation(fields: [serviceId], references: [id])
+  memberId   String
+  member     Member                @relation(fields: [memberId], references: [id])
+  status     ServiceRequestStatus  @default(NEW)
+  notes      String?               // A'zo ariza matni
+  reply      String?               // Admin javobi
+  assignedTo String?               // Mas'ul (xizmat sherigi/komissiya)
+  createdAt  DateTime              @default(now())
+  updatedAt  DateTime              @updatedAt
+
+  @@index([memberId, status])
+  @@index([serviceId, status])
+  @@map("service_requests")
+}

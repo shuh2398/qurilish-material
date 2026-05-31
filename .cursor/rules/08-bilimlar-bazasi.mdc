@@ -1,0 +1,34 @@
+---
+description: Qashqadaryo qurilish materiallari soha analitik bilimlar bazasi (taklif, raqobat, xomashyo, talab, normativ baza)
+alwaysApply: true
+---
+
+# Bilimlar Bazasi — Qashqadaryo qurilish materiallari sohasi
+
+Sohaning analitik ma'lumotlari `bilimlar_bazasi/` papkasida tuzilgan. Soha bo'yicha
+savol/tahlil so'ralganda **avval shu papkadan** ma'lumot ol.
+
+## Qayerga qarash kerak
+
+| Savol turi | Manba |
+|---|---|
+| Umumiy ko'rsatkichlar, yirik segmentlar | `bilimlar_bazasi/01_umumiy_malumot.md` |
+| Aniq korxona / quvvat / manzil / telefon | `bilimlar_bazasi/malumotlar/ishlab_chiqaruvchilar.csv` |
+| Mahsulot bo'yicha umumlashma, TOP korxonalar | `bilimlar_bazasi/02_ishlab_chiqaruvchilar.md` |
+| Raqobat darajasi, bozor konsentratsiyasi | `bilimlar_bazasi/03_raqobat_HHI.md` + `malumotlar/raqobat_HHI.csv` |
+| Xomashyo / foydali qazilma zaxiralari | `bilimlar_bazasi/04_xomashyo_zahiralari.md` + `malumotlar/xomashyo_zahiralari.csv` |
+| Talab hajmi, uy-joy/davlat loyihalari | `bilimlar_bazasi/05_talab_tahlili.md` |
+| Qarorlar, PQ-365, imtiyozlar | `bilimlar_bazasi/06_normativ_baza.md` |
+| Tuman kesimi | `bilimlar_bazasi/malumotlar/tumanlar.csv` |
+| Atamalar, ustun nomlari | `bilimlar_bazasi/glossariy.md` |
+
+## Data sifati qoidalari (MUHIM)
+1. **2025-2026 ko'rsatkichlari prognoz** (+33% bir xil koeffitsient). Mutlaq prognoz raqamini
+   "fakt" deb taqdim etma — nisbat/ulush/2024 faktiga tayan.
+2. **Talab raqamlari** (`05_...md`) — normativ model, fakt emas. Doim shartli deb belgila.
+3. Qiymatlar **ming so'mda**; hajm o'lchovi mahsulotga qarab (t/m³).
+4. Asl manbalar: `stat baza/`, `zahira/`, `ishtrokchilar/`, `qarorlar/`, `imkoniyatlar/`.
+
+## Yangilash
+Asl Excel/PDF yangilansa, CSV/markdownni qayta generatsiya qilish kerak
+(manba: `stat baza/База.xlsx`, `zahira/Қашқадарё заҳира.xlsx`). Qo'lda raqam kiritmang.

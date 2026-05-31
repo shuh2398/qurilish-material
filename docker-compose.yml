@@ -1,0 +1,82 @@
+services:
+  app:
+    build: .
+    container_name: qqmiq_app
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Konteyner ichida baza host nomi — "postgres" xizmati (5432 ichki port)
+      DATABASE_URL: postgresql://qqmiq_user:STRONG_PASSWORD@postgres:5432/qqmiq_db
+      NODE_ENV: production
+      # TELEGRAM_BOT_TOKEN va TELEGRAM_PROXY .env dan keladi (env_file)
+    depends_on:
+      postgres:
+        condition: service_healthy
+    ports:
+      - "3000:3000"
+
+  web:
+    build: ./web
+    container_name: qqmiq_web
+    restart: unless-stopped
+    depends_on:
+      - app
+    ports:
+      - "8080:80"
+
+  postgres:
+    image: postgres:16-alpine
+    container_name: qqmiq_postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: qqmiq_user
+      POSTGRES_PASSWORD: STRONG_PASSWORD
+      POSTGRES_DB: qqmiq_db
+    ports:
+      - "5433:5432"
+    volumes:
+      - qqmiq_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U qqmiq_user -d qqmiq_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: qqmiq_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - qqmiq_redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  minio:
+    image: minio/minio:latest
+    container_name: qqmiq_minio
+    restart: unless-stopped
+    command: server /data --console-address ":9001"
+    environment:
+      MINIO_ROOT_USER: qqmiq_access_key
+      MINIO_ROOT_PASSWORD: qqmiq_secret_key
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - qqmiq_miniodata:/data
+    healthcheck:
+      test: ["CMD", "mc", "ready", "local"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  qqmiq_pgdata:
+  qqmiq_redisdata:
+  qqmiq_miniodata:

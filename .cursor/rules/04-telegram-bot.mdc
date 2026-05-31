@@ -1,0 +1,157 @@
+---
+description: Telegram bot buyruqlari, klaviaturalar va handler pattern
+globs: ["src/bot/**"]
+alwaysApply: false
+---
+
+# Telegram Bot — QQMIQ
+
+## Bot buyruqlari ro'yxati
+
+```
+/start          — Ro'yxatdan o'tish / xush kelibsiz
+/profil         — Korxona profili va holati
+/tolov          — A'zolik baddali holati va to'lov
+/xarid          — Ulgurji xarid so'rovlari
+/eksport        — Eksport lotlari
+/sertifikat     — Sertifikatlar holati
+/yigilish       — Yig'ilishlar jadvali va ovoz berish
+/yordam         — Yordam va kontaktlar
+/admin          — Admin panel (ADMIN_TELEGRAM_IDS ro'yxatida bo'lsa)
+```
+
+## Registratsiya oqimi (/start)
+```
+Foydalanuvchi /start yuboradi
+  ↓
+Telegram ID bo'yicha tekshiruv
+  ↓ topilmasa
+INN so'rash → "Korxona INN raqamini kiriting:"
+  ↓
+INN bo'yicha DB dan qidiruv
+  ↓ topilsa (seeding bilan kiritilgan)
+  → Telegramni INN bilan bog'lash
+  → "Xush kelibsiz, [Korxona nomi]! Profilingiz tayyor."
+  ↓ topilmasa
+  → "INN topilmadi. Yangi a'zolik uchun: [Ijroiya direktori telefon]"
+```
+
+## A'zolik baddali oqimi (/tolov)
+```
+/tolov yuborganda:
+  → Joriy yil baddali holati ko'rsatiladi
+  → [To'langan ✅] yoki [To'lanmagan ❌ — X so'm]
+  → "Payme orqali to'lash" tugmasi → URL (Payme invoice)
+  → "Click orqali to'lash" tugmasi → URL (Click invoice)
+
+To'lov tugagandan keyin (webhook):
+  → Payme/Click webhook → Payment.status = COMPLETED
+  → MemberDue.status = PAID
+  → A'zoga Telegram xabar: "To'lovingiz qabul qilindi ✅ [kvitansiya raqami]"
+```
+
+## Ulgurji xarid oqimi (/xarid)
+```
+/xarid → faol xarid so'rovlari ro'yxati
+
+[Yangi so'rov] tugmasi:
+  1. "Mahsulot turini tanlang:" (InlineKeyboard)
+     → Ohaktosh | Gips | Qum-shag'al | Sement | Boshqa
+  2. "Hajmni kiriting (tonnada):"
+  3. "Qachon kerak? (sana kiriting yoki tanlang)"
+  4. Tasdiqlash → So'rov yaratiladi
+  5. Barcha faol A va B a'zolarga: "Yangi xarid so'rovi: [mahsulot, hajm]"
+```
+
+## Klaviatura patterns
+
+### Ana menyu (reply keyboard)
+```typescript
+const mainMenu = new Keyboard()
+  .text('Profil').text('To\'lov').row()
+  .text('Xarid').text('Eksport').row()
+  .text('Sertifikat').text('Yig\'ilish').row()
+  .text('Yordam')
+  .resized()
+  .persistent();
+```
+
+### Inline keyboard — to'lov tanlash
+```typescript
+const paymentKeyboard = new InlineKeyboard()
+  .url('Payme orqali to\'lash', paymeUrl)
+  .row()
+  .url('Click orqali to\'lash', clickUrl)
+  .row()
+  .text('Naqd to\'lov haqida', 'cash_payment_info');
+```
+
+## Handler pattern (grammy)
+```typescript
+// src/bot/commands/profile.ts
+import { Context } from 'grammy';
+import { memberService } from '../../services/members';
+import { formatProfile } from '../keyboards/profile';
+
+export async function handleProfile(ctx: Context) {
+  const telegramId = ctx.from?.id.toString();
+  if (!telegramId) return;
+
+  const member = await memberService.findByTelegramId(telegramId);
+  if (!member) {
+    return ctx.reply('Siz ro\'yxatdan o\'tmagansiz. /start yuboring.');
+  }
+
+  const text = [
+    `<b>${member.companyName}</b>`,
+    `INN: <code>${member.inn}</code>`,
+    `Tur: ${member.type}-a'zo`,
+    `Holat: ${formatStatus(member.status)}`,
+    `Tuman: ${member.district}`,
+  ].join('\n');
+
+  await ctx.reply(text, { parse_mode: 'HTML' });
+}
+```
+
+## Middleware stack (bot.ts)
+```typescript
+bot.use(session()); // Redis session
+bot.use(authMiddleware); // TelegramId → Member tekshiruvi
+bot.use(rateLimitMiddleware); // Spam himoyasi
+bot.use(loggerMiddleware); // Barcha xabarlarni log qilish
+```
+
+## Auth middleware
+```typescript
+// src/bot/middleware/auth.ts
+// ADMIN buyruqlari uchun ADMIN_TELEGRAM_IDS env dan tekshirish
+// Admin bo'lmagan foydalanuvchilarga faqat o'z profili ko'rinadi
+```
+
+## Bildirishnoma templates (src/locales/uz.json)
+```json
+{
+  "due_reminder_30": "📅 Eslatma: {year}-yil a'zolik baddalini to'lash muddatigacha {days} kun qoldi. Summa: {amount} so'm.",
+  "due_overdue": "⚠️ {year}-yil a'zolik baddalingiz to'lanmagan. Muddati o'tdi. Iltimos, zudlik bilan to'lang: /tolov",
+  "cert_expiring": "📋 {certType} sertifikatiz {days} kunda tugaydi. Mahsulot: {product}. Yangilash uchun murojaat qiling.",
+  "procurement_new": "🛒 Yangi ulgurji xarid so'rovi: {material} - {quantity} {unit}. Qo'shilish uchun: /xarid",
+  "payment_success": "✅ To'lovingiz qabul qilindi! Summa: {amount} so'm. Kvitansiya: #{txId}",
+  "meeting_reminder": "📢 Eslatma: {title} — {date} soat {time}da. Joy: {location}. Agenda: /yigilish"
+}
+```
+
+## Payme webhook handler
+```typescript
+// src/routes/webhooks/payme.ts
+// POST /webhooks/payme
+// Payme CheckPerformTransaction, CreateTransaction, PerformTransaction, CancelTransaction
+// Rasmiy Payme Merchant API dokumentatsiyasiga amal qiling
+```
+
+## Muhim eslatmalar
+- `ctx.from.id` — number, DB da String saqlanadi → `.toString()` qilish
+- HTML parse mode: `<b>`, `<i>`, `<code>`, `<a href>` ishlaydi, boshqalar yo'q
+- Xabar uzunligi: Telegram 4096 belgigacha. Ko'p bo'lsa bo'laklash
+- Callback data: 64 belgigacha. Ko'proq ma'lumot kerak bo'lsa — sessionda saqlash
+- Rate limit: 30 xabar/soniya (global), 1 xabar/soniya (bitta foydalanuvchiga)

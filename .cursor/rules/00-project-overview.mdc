@@ -1,0 +1,41 @@
+---
+description: QQMIQ project overview — always apply to every file
+alwaysApply: true
+---
+
+# QQMIQ — Qashqadaryo Qurilish Materiallari Ishlab Chiqaruvchilari Uyushmasi
+
+## Loyiha haqida
+Qashqadaryo viloyatidagi **77 ta qurilish materiallari** korxonasini birlashtiruvchi uyushma uchun boshqaruv tizimi.
+
+## Asosiy maqsadlar
+- A'zolar ro'yxati va profil boshqaruvi
+- Yillik a'zolik baddallari (Payme/Click orqali)
+- Birgalikda ulgurji xom ashyo xaridi
+- Eksport logistika (Afg'oniston, Tojikiston yo'nalishlari)
+- Sifat va sertifikat monitoring (O'zDSt, GOST, EN/ISO)
+- Moliyaviy hisobot va shaffoflik
+- Yig'ilish boshqarish va online ovoz berish
+- Telegram bot (asosiy interfeys) + Web admin panel
+
+## Uyushma tuzilmasi
+- **Raisi**: Boshqaruv Kengashi Raisi
+- **Kengash**: 5 kishi, 2 yil muddatli
+- **Ijroiya direktori**: kundalik boshqaruv
+- **Komissiyalar**: 6 ta (xom ashyo, sifat, eksport, investitsiya, kadrlar, ekologiya)
+
+## Texnik kontekst
+- **Birinchi interfeys**: Telegram Bot (O'zbekistonda 90%+ foydalanuvchi)
+- **Admin panel**: React web SPA
+- **Backend**: Node.js + Express REST API
+- **DB**: PostgreSQL
+- **Hosting**: Uzinfocom VPS yoki UzCloud
+- **To'lov**: Payme + Click API
+
+## Loyiha holati
+Bosqich 1 (MVP) ishlab chiqilmoqda. Avval Telegram bot va a'zolar registri.
+
+## Muhim
+- Barcha UI matnlari **o'zbek tilida** (lotin alifbosi)
+- Ma'lumotlar bazasida INN (Individual Taxpayer Number) — asosiy identifikator
+- Telefon raqamlari O'zbekiston formati: +998XXXXXXXXX

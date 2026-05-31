@@ -1,0 +1,115 @@
+---
+description: Cursor sozlamalari va ishlatish qo'llanmasi
+alwaysApply: true
+---
+
+# Cursor Sozlamalari — QQMIQ Loyihasi
+
+## Cursor Rules qanday ishlaydi
+
+`.cursor/rules/*.mdc` fayllar Cursor AI ga loyiha haqida context beradi.
+`alwaysApply: true` — bu fayl har doim kontekstga qo'shiladi.
+`globs: [...]` — faqat ko'rsatilgan fayl naqshlari ochilganda qo'shiladi.
+
+## Tavsiya etilgan Cursor sozlamalari
+
+### 1. Model tanlash
+```
+Settings → Model → claude-sonnet-4-5 yoki claude-opus-4
+```
+Katta kodlash vazifalari uchun Opus, tez savol-javob uchun Sonnet.
+
+### 2. Context uzunligi
+```
+Settings → Context → Max Context: 100K tokens (yoqiq)
+```
+
+### 3. Auto-import
+```
+Settings → TypeScript → Auto Import Suggestions: On
+```
+
+## Cursor Composer — asosiy ishlatish
+
+### Yangi modul yaratish
+```
+Cmd+I → "src/modules/procurement/ papkasida to'liq procurement modulini 
+yaratib ber. 01-domain-knowledge.mdc va 03-database-schema.mdc dagi 
+ProcurementRequest modeliga asosla."
+```
+
+### Bug tuzatish
+```
+Cmd+I → "Bu xato nima sababli kelyapti? [kod bloklash]"
+```
+
+### Test yozish
+```
+Cmd+I → "Bu servis uchun Jest testlari yoz: [fayl nomi]"
+```
+
+## @-references — muhim
+
+Cursor Composer da quyidagi @-lardan foydalaning:
+
+```
+@README.md          — Loyiha umumiy ko'rinishi
+@schema.prisma      — DB sxemasi
+@01-domain-knowledge.mdc — Biznes qoidalari
+@bot.ts             — Bot tuzilmasi
+```
+
+## Foydali promptlar (nusxalab ishlating)
+
+### Telegram bot buyrug'i yaratish
+```
+/tolov buyrug'i uchun handler yoz. Foydalanuvchi /tolov yuborganda:
+1. Uning joriy yil baddal holatini ko'rsin
+2. To'liq bo'lmagan summa uchun Payme va Click havolalarini ko'rsin
+3. To'langan bo'lsa — mamnuniyat xabari ko'rsin
+04-telegram-bot.mdc dagi pattern va formatlarga amal qil.
+```
+
+### API route yaratish
+```
+/api/v1/procurement uchun Express router va controller yoz.
+05-api-routes.mdc dagi spetsifikatsiya va 03-database-schema.mdc dagi 
+model asosida. Zod validatsiya va AppError qo'sh.
+```
+
+### Service yozish
+```
+MemberService class yoz. Quyidagi metodlar bo'lsin:
+- findById(id: string)
+- findByTelegramId(telegramId: string)  
+- findByInn(inn: string)
+- updateStatus(id, status, reason?)
+- getDuesSummary(id: string)
+01-domain-knowledge.mdc dagi biznes qoidalarga amal qil.
+```
+
+### Notification job
+```
+Bull queue bilan sertifikat muddati eslatma job yoz.
+Har kuni soat 9:00 da ishga tushsin.
+30 kun qolgan sertifikatlar uchun Telegram xabar yuborsin.
+01-domain-knowledge.mdc dagi cert_expiring template ishlatsin.
+```
+
+## Fayl ochganda nima ko'radi Cursor
+
+| Fayl ochilganda | Qo'shilgan rules |
+|-----------------|-----------------|
+| Istalgan fayl   | 00, 01, 02 (alwaysApply) |
+| src/bot/**      | + 04-telegram-bot |
+| src/routes/**   | + 05-api-routes |
+| prisma/**, src/db/** | + 03-database-schema |
+| src/db/seeds/** | + 06-member-seed-data |
+
+## Muhim eslatmalar
+
+1. **O'zbek tili**: Barcha foydalanuvchi xabarlari o'zbek tilida yozilsin
+2. **INN**: Har doim String tur (leading zeros bo'lishi mumkin)
+3. **Telefon**: +998XXXXXXXXX format, DB da saqlashdan oldin normalize
+4. **Pul**: BigInt so'mda, ko'rsatishda `toLocaleString('uz-UZ')` ishlatish
+5. **Vaqt**: UTC da saqlash, ko'rsatishda UTC+5 (Toshkent vaqti)

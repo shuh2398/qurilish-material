@@ -1,0 +1,21 @@
+node_modules
+dist
+.git
+.env
+npm-debug.log
+
+# Loyiha hujjatlari va ma'lumotlar (image uchun kerak emas)
+alyans
+bilimlar_bazasi
+imkoniyatlar
+ishtrokchilar
+qarorlar
+stat baza
+zahira
+*.xlsx
+*.pdf
+*.pptx
+*.docx
+*.html
+qqmiq-system.zip
+build_model.py

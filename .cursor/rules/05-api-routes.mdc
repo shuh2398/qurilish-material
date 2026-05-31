@@ -1,0 +1,160 @@
+---
+description: REST API endpointlari — to'liq spetsifikatsiya
+globs: ["src/routes/**", "src/controllers/**"]
+alwaysApply: false
+---
+
+# REST API Spetsifikatsiyasi
+
+## Base URL: `/api/v1`
+## Auth: `Authorization: Bearer <JWT>`
+
+## Standard Response format
+```typescript
+// Muvaffaqiyatli
+{ "success": true, "data": T }
+
+// Xato
+{ "success": false, "error": { "code": "MEMBER_NOT_FOUND", "message": "...", "details"?: any } }
+
+// Paginated
+{ "success": true, "data": T[], "meta": { "total": N, "page": 1, "limit": 20, "pages": M } }
+```
+
+---
+
+## /members — A'zolar
+
+```
+GET    /members              → Barcha a'zolar (admin). Query: ?type&status&district&search&page&limit
+GET    /members/:id          → Bitta a'zo
+POST   /members              → Yangi a'zo (admin)
+PATCH  /members/:id          → A'zo ma'lumotlarini yangilash
+DELETE /members/:id          → A'zoni o'chirish (admin, faqat PENDING)
+
+GET    /members/:id/dues     → A'zoning baddal tarixi
+GET    /members/:id/certs    → A'zoning sertifikatlari
+GET    /members/:id/payments → A'zoning to'lov tarixi
+POST   /members/:id/suspend  → To'xtatish (admin)
+POST   /members/:id/reinstate → Qayta faollashtirish (admin)
+
+GET    /members/me           → Joriy a'zo profili (JWT dan)
+PATCH  /members/me           → O'z profilini yangilash
+```
+
+## /dues — Baddallar
+
+```
+GET    /dues                 → Barcha baddallar. Query: ?year&status&memberId
+POST   /dues/generate        → Yillik baddallarni yaratish (admin, yanvar 1)
+GET    /dues/overdue         → Muddati o'tganlar ro'yxati
+POST   /dues/:id/waive       → Kechirish (Kengash qarori, admin)
+```
+
+## /payments — To'lovlar
+
+```
+GET    /payments             → To'lovlar tarixi
+POST   /payments/payme/create     → Payme invoice yaratish
+POST   /payments/click/create     → Click invoice yaratish
+POST   /webhooks/payme            → Payme webhook (auth yo'q, HMAC tekshiruv)
+POST   /webhooks/click            → Click webhook (auth yo'q, HMAC tekshiruv)
+```
+
+## /procurement — Ulgurji xarid
+
+```
+GET    /procurement          → So'rovlar ro'yxati. Query: ?status&material
+POST   /procurement          → Yangi so'rov yaratish
+GET    /procurement/:id      → Bitta so'rov + orders + offers
+POST   /procurement/:id/join → So'rovga qo'shilish (hajm bilan)
+PATCH  /procurement/:id      → So'rovni yangilash (yaratuvchi yoki admin)
+POST   /procurement/:id/offers → Yetkazuvchi taklifi yuborish
+POST   /procurement/:id/select-offer/:offerId → Taklifni tanlash (admin)
+POST   /procurement/:id/complete → So'rovni yopish (admin)
+```
+
+## /certifications — Sertifikatlar
+
+```
+GET    /certifications       → Barcha sertifikatlar. Query: ?status&type&memberId&expiringIn=30
+POST   /certifications       → Yangi sertifikat qo'shish
+GET    /certifications/:id   → Bitta sertifikat
+PATCH  /certifications/:id   → Yangilash
+DELETE /certifications/:id   → O'chirish
+GET    /certifications/expiring → 30 kun ichida tugaydigan sertifikatlar
+```
+
+## /export — Eksport
+
+```
+GET    /export               → Eksport lotlari. Query: ?status&destination
+POST   /export               → Yangi lot yaratish
+GET    /export/:id           → Bitta lot + items
+POST   /export/:id/join      → Lotga qo'shilish (miqdor bilan)
+PATCH  /export/:id/status    → Holat o'zgartirish (admin)
+```
+
+## /meetings — Yig'ilishlar
+
+```
+GET    /meetings             → Yig'ilishlar ro'yxati. Query: ?type&status
+POST   /meetings             → Yangi yig'ilish (admin)
+GET    /meetings/:id         → Yig'ilish + resolutions + votes
+POST   /meetings/:id/resolutions → Qaror qo'shish
+POST   /meetings/:id/resolutions/:resId/vote → Ovoz berish
+GET    /meetings/:id/results → Ovoz berish natijalari
+POST   /meetings/:id/protocol → Protokol saqlash
+```
+
+## /finance — Moliya
+
+```
+GET    /finance/dashboard    → Uyushma moliyaviy ko'rsatkichlari
+GET    /finance/revenue      → Daromad: baddallar + komissiyalar. Query: ?year
+GET    /finance/report/annual → Yillik hisobot (PDF eksport)
+GET    /finance/report/quarterly → Choraklik hisobot
+```
+
+## /notifications — Bildirishnomalar
+
+```
+POST   /notifications/send   → Qo'lda xabar yuborish (admin)
+POST   /notifications/broadcast → Hamma/guruhga yuborish. Body: {types, message}
+GET    /notifications/log    → Yuborilgan xabarlar tarixi
+```
+
+## /dashboard — Admin statistika
+
+```
+GET    /dashboard/stats      → Umumiy statistika: a'zolar soni, to'lovlar, faol xaridlar
+GET    /dashboard/members    → A'zolar breakdown (tur, holat, tuman bo'yicha)
+GET    /dashboard/dues       → Baddal yig'ish holati (yillik maqsad vs haqiqiy)
+```
+
+## Error kodlari
+```
+MEMBER_NOT_FOUND         → 404
+MEMBER_ALREADY_EXISTS    → 409 (INN takrorlanishi)
+UNAUTHORIZED             → 401
+FORBIDDEN                → 403
+PAYMENT_FAILED           → 400
+INVALID_MEMBER_TYPE      → 422
+DUE_ALREADY_PAID         → 409
+PROCUREMENT_CLOSED       → 400
+CERT_ALREADY_EXISTS      → 409
+VOTE_ALREADY_CAST        → 409
+QUORUM_NOT_REACHED       → 400
+```
+
+## Middleware zanjiri
+```
+Request → rateLimiter → bodyParser → authMiddleware → roleCheck → handler
+```
+
+### roleCheck
+```typescript
+// Admin: ADMIN_TELEGRAM_IDS env da bo'lgan Telegram ID lar
+// Member: O'z ma'lumotlariga faqat o'zi kirishi
+// Public: /webhooks/* — auth yo'q, lekin HMAC signature tekshiruv
+```

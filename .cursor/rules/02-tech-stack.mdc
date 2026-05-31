@@ -1,0 +1,158 @@
+---
+description: Texnologiya steki va arxitektura qarorlari
+alwaysApply: true
+---
+
+# Tech Stack va Arxitektura
+
+## Stack qarorlari
+
+### Backend
+- **Runtime**: Node.js 20 LTS
+- **Framework**: Express.js + TypeScript
+- **ORM**: Prisma (type-safe, migration-friendly)
+- **Database**: PostgreSQL 15
+- **Validation**: Zod
+- **Auth**: JWT + refresh tokens
+- **File storage**: MinIO (S3-compatible, mahalliy)
+- **Queue**: Bull (Redis-based, bildirishnomalar uchun)
+- **Logging**: Winston + Morgan
+
+### Telegram Bot
+- **Library**: `grammy` (modern, TypeScript-native)
+- **Session**: Redis orqali
+- **Webhook**: production, polling: development
+
+### Frontend (Admin Panel)
+- **Framework**: React 18 + TypeScript + Vite
+- **UI**: shadcn/ui + Tailwind CSS
+- **State**: Zustand
+- **Data fetching**: TanStack Query
+- **Charts**: Recharts
+- **Forms**: React Hook Form + Zod
+
+### Infratuzilma
+- **Hosting**: Uzinfocom VPS (Ubuntu 22.04)
+- **Reverse proxy**: Nginx
+- **Process manager**: PM2
+- **SSL**: Let's Encrypt
+- **CI/CD**: GitHub Actions
+- **Monitoring**: Grafana + Prometheus
+
+## Loyiha tuzilmasi
+
+```
+qqmiq-system/
+├── .cursor/rules/          ← Cursor AI context files (bu yerdasiz)
+├── src/
+│   ├── bot/                ← Telegram bot
+│   │   ├── commands/       ← /start, /help, /profil, /tolov ...
+│   │   ├── handlers/       ← callback_query, inline_keyboard handlers
+│   │   ├── keyboards/      ← InlineKeyboard va ReplyKeyboard factories
+│   │   └── middleware/     ← auth, session, rate-limit
+│   ├── routes/             ← REST API routes (Express)
+│   ├── models/             ← Prisma model extensions
+│   ├── services/           ← Business logic (pure functions)
+│   ├── modules/            ← Feature modules (self-contained)
+│   │   ├── members/
+│   │   ├── payments/
+│   │   ├── procurement/
+│   │   ├── certification/
+│   │   ├── export/
+│   │   ├── finance/
+│   │   ├── meetings/
+│   │   └── notifications/
+│   ├── db/
+│   │   ├── migrations/     ← Prisma migrations
+│   │   └── seeds/          ← 77 ta boshlang'ich korxona ma'lumoti
+│   ├── utils/              ← formatUZB phone, formatMoney, etc.
+│   ├── config/             ← env validation, constants
+│   └── types/              ← global TypeScript types
+├── admin/                  ← React admin panel (alohida Vite app)
+├── prisma/
+│   └── schema.prisma       ← DB schema
+├── tests/
+├── docs/
+└── scripts/                ← DB seed, migration scripts
+```
+
+## Kod uslubi qoidalari
+
+### TypeScript
+```typescript
+// ✅ To'g'ri: explicit return type
+async function getMember(id: string): Promise<Member | null> {}
+
+// ❌ Noto'g'ri: implicit any
+async function getMember(id) {}
+```
+
+### Async/await
+```typescript
+// ✅ try/catch bilan
+try {
+  const member = await memberService.findById(id);
+} catch (error) {
+  logger.error('getMember failed', { id, error });
+  throw new AppError('MEMBER_NOT_FOUND', 404);
+}
+```
+
+### Nomlar
+- Fayllar: `kebab-case.ts`
+- Classlar: `PascalCase`
+- Funksiyalar/o'zgaruvchilar: `camelCase`
+- Konstantalar: `UPPER_SNAKE_CASE`
+- DB jadval nomlari: `snake_case`
+
+### Error handling
+```typescript
+// Markazlashgan AppError classi ishlatiladi
+throw new AppError('PAYMENT_FAILED', 400, { memberId, amount });
+```
+
+### Telegram bot handler pattern
+```typescript
+// Har bir command/handler alohida fayl
+// commands/profile.ts
+bot.command('profil', async (ctx) => {
+  const telegramId = ctx.from.id.toString();
+  const member = await memberService.findByTelegramId(telegramId);
+  if (!member) return ctx.reply(i18n.t('not_registered'));
+  await ctx.reply(formatMemberProfile(member), { parse_mode: 'HTML' });
+});
+```
+
+## Muhit o'zgaruvchilari (.env)
+```
+DATABASE_URL=postgresql://...
+REDIS_URL=redis://...
+TELEGRAM_BOT_TOKEN=...
+PAYME_MERCHANT_ID=...
+PAYME_SECRET_KEY=...
+CLICK_SERVICE_ID=...
+CLICK_MERCHANT_ID=...
+MINIO_ENDPOINT=...
+MINIO_ACCESS_KEY=...
+MINIO_SECRET_KEY=...
+JWT_SECRET=...
+ADMIN_TELEGRAM_IDS=123456789,987654321
+WEBHOOK_URL=https://api.qqmiq.uz/bot
+```
+
+## API konvensiyalar
+- Base URL: `/api/v1/`
+- Auth: `Authorization: Bearer <token>`
+- Responses: `{ success: boolean, data?: T, error?: { code, message } }`
+- Pagination: `?page=1&limit=20`
+- Filters: `?type=A&status=active&district=Kitob`
+
+## Til (i18n)
+Barcha foydalanuvchi interfeysi matnlari `src/locales/uz.json` da saqlanadi.
+O'zbek tili lotin alifbosi ishlatiladi.
+```json
+{
+  "welcome": "Assalomu alaykum! QQMIQ tizimiga xush kelibsiz.",
+  "not_registered": "Siz ro'yxatdan o'tmagansiz. /start buyrug'ini yuboring."
+}
+```

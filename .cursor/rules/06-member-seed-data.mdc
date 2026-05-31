@@ -1,0 +1,449 @@
+---
+description: 77 ta asl korxona seed ma'lumotlari — DB ga kiritish uchun
+globs: ["src/db/seeds/**", "prisma/seed*"]
+alwaysApply: false
+---
+
+# 77 Ta Korxona — Seed Ma'lumotlari
+
+## Foydalanish
+Bu ma'lumotlarni `src/db/seeds/members.ts` ga joylashtiring va `prisma db seed` buyrug'i bilan ishga tushiring.
+
+```typescript
+// src/db/seeds/members.ts
+export const initialMembers = [
+  // ─── G'UZOR TUMANI ───────────────────────────────────────────────
+  {
+    inn: "310125985", companyName: "EURO HOUSE SHIFER MChJ",
+    district: "G'uzor", type: "A",
+    products: ["Asbestos mahsulotlari"], phone: "+998902773026",
+  },
+  {
+    inn: "308506107", companyName: "BEJGANIK STROY-SERVIS MChJ",
+    district: "G'uzor", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998995607780",
+  },
+  {
+    inn: "206220302", companyName: "BILLUR SHODASI MChJ",
+    district: "G'uzor", type: "A",
+    products: ["G'ishtlar, bloklar va plitalar"], phone: "+998977471767",
+  },
+
+  // ─── KITOB TUMANI ─────────────────────────────────────────────────
+  {
+    inn: "301988866", companyName: "SAFIT CARB MChJ QK",
+    district: "Kitob", type: "A",
+    products: ["Mikrokalsit (maydalangan marmar kuki)"],
+    phone: "+998931820707", directorName: "Obidov Baxrom",
+  },
+  {
+    inn: "305215907", companyName: "XASANTEPA MEL SERVICE XK",
+    district: "Kitob", type: "A",
+    products: ["Mikrokalsit"], phone: "+998912140081",
+    directorName: "Juraev Zokir",
+  },
+  {
+    inn: "310161429", companyName: "MICRO CALSIUM MChJ",
+    district: "Kitob", type: "A",
+    products: ["Mikrokalsit"], phone: "+998906176676",
+    directorName: "Murodov Oybek",
+  },
+  {
+    inn: "310989472", companyName: "SAMARKAND CALSITE STONE MChJ",
+    district: "Kitob", type: "A",
+    products: ["Mikrokalsit"], phone: "+998978971000",
+    directorName: "Ergashev Alisherjon",
+  },
+  {
+    inn: "306553264", companyName: "ABBOSXON BARAKA IMKON MChJ",
+    district: "Kitob", type: "A",
+    products: ["Mikrokalsit"], phone: "+998973841994",
+  },
+  {
+    inn: "206467334", companyName: "TRANS AGRO QURILISH XK",
+    district: "Kitob", type: "A",
+    products: ["Mikrokalsit"], phone: "+998909280565",
+    directorName: "Samiev G'olib",
+  },
+  {
+    inn: "301532888", companyName: "NASRIYEV SHERMAT ZAYNIYEVICH OK",
+    district: "Kitob", type: "A",
+    products: ["Mikrokalsit"], phone: "+998915320547",
+    directorName: "Nasriev Shermat",
+  },
+  {
+    inn: "305523982", companyName: "QARSHI CONCH CEMENT MChJ XK",
+    district: "Kitob", type: "K",  // ← KUZATUVCHI, baddalsiz!
+    products: ["Sement"], phone: "+998904410707",
+  },
+  {
+    inn: "200694477", companyName: "KITOB TEMIR-BETON BUYUMLARI MChJ",
+    district: "Kitob", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998972844600",
+  },
+  {
+    inn: "309323113", companyName: "NEW MONOFFETTS CLASS XK",
+    district: "Kitob", type: "A",
+    products: ["Lak-bo'yoq mahsulotlari"], phone: "+998903582529",
+  },
+  {
+    inn: "307673922", companyName: "SOFCARB MChJ",
+    district: "Kitob", type: "A",
+    products: ["Pardozlash toshlari"], phone: "+998974080809",
+  },
+  {
+    inn: "306358751", companyName: "YUPITER KIFTI-OB MChJ",
+    district: "Kitob", type: "A",
+    products: ["Bo'r"], phone: "+998973891800",
+  },
+  {
+    inn: "205245754", companyName: "XAYRABOD-SERVIS MChJ",
+    district: "Kitob", type: "A",
+    products: ["Pishiq g'isht"], phone: "+998973850005",
+  },
+  {
+    inn: "307607314", companyName: "AXMEDOV SHUXRAT XURRAMOVICH XK",
+    district: "Kitob", type: "A",
+    products: ["Bo'r"], phone: "+998975871573",
+  },
+  {
+    inn: "309180894", companyName: "KITOB TOMB STONE MChJ",
+    district: "Kitob", type: "A",
+    products: ["Tabiiy tosh mahsulotlari"], phone: "+998942988005",
+  },
+  {
+    inn: "308478474", companyName: "JALOLOV ABBOSXON HAMZAYEVICH MChJ",
+    district: "Kitob", type: "A",
+    products: ["Bo'r"], phone: "+998943372111",
+  },
+  {
+    inn: "301301479", companyName: "OMAD SERVIS QURILISH MChJ",
+    district: "Kitob", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998973876750",
+  },
+  {
+    inn: "307227011", companyName: "XFC MICRO CALSIT MChJ",
+    district: "Kitob", type: "A",
+    products: ["Bo'r / Mikrokalsit"], phone: "+998909170021",
+  },
+  {
+    inn: "303405703", companyName: "BILOLIDDIN XOLMAXMATOV XK",
+    district: "Kitob", type: "A",
+    products: ["Granit va boshqa toshlar"], phone: "+998904407077",
+  },
+  {
+    inn: "303931294", companyName: "KITOB MIX XK",
+    district: "Kitob", type: "A",
+    products: ["Bo'r"], phone: "+998906090066",
+  },
+  {
+    inn: "308750754", companyName: "YANGIZAMON 777 XK",
+    district: "Kitob", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998979513001",
+  },
+  {
+    inn: "308559294", companyName: "KIFTI-OB STAR GROUP MChJ",
+    district: "Kitob", type: "A",
+    products: ["Bo'r"], phone: "+998973849704",
+  },
+  {
+    inn: "306716701", companyName: "RAMZIDDIN TUXTAYEV XK",
+    district: "Kitob", type: "B",
+    products: ["Shag'al va qum mahsulotlari"], phone: "+998909397212",
+  },
+  {
+    inn: "308417289", companyName: "KITOB MIKROKALSIT XK",
+    district: "Kitob", type: "A",
+    products: ["Mikrokalsit"], phone: "+998975883778",
+  },
+  {
+    inn: "203087422", companyName: "QURILISHSANOATXIZMAT MChJ",
+    district: "Kitob", type: "A",
+    products: ["Quyish uchun tayyor beton"], phone: "+998972874711",
+  },
+  {
+    inn: "200695752", companyName: "OZOD IMKON PLUS MChJ",
+    district: "Kitob", type: "A",
+    products: ["Bo'r"], phone: "+998907330355",
+  },
+  {
+    inn: "307435860", companyName: "TADBIRKOR TARAQQIYOT BUNYODKORI MChJ",
+    district: "Kitob", type: "A",
+    products: ["Bo'r"], phone: "+998981430778",
+  },
+  {
+    inn: "301461114", companyName: "SANGZAR INDUSTRY SERVIS MChJ",
+    district: "Kitob", type: "A",
+    products: ["Bo'r"], phone: "+998975874000",
+  },
+  {
+    inn: "301426758", companyName: "SHAXOB NUR MChJ",
+    district: "Kitob", type: "V",
+    products: ["Plastmassa eshiklar va romlar"], phone: "+998919503411",
+  },
+  {
+    inn: "305925291", companyName: "BAXTI GROUP GLASS XK",
+    district: "Kitob", type: "A",
+    products: ["Alyuminiydan buyumlar"], phone: "+998973855801",
+  },
+
+  // ─── KOSONSOY TUMANI ──────────────────────────────────────────────
+  {
+    inn: "303478794", companyName: "MURODJON QODIROVICH MChJ",
+    district: "Kosonsoy", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998942940973",
+  },
+
+  // ─── QAMASHI TUMANI ───────────────────────────────────────────────
+  {
+    inn: "304883892", companyName: "RAXMATILLAEVICH METAL SERVIS MChJ",
+    district: "Qamashi", type: "A",
+    products: ["Po'lat profillar"], phone: "+998972001000",
+  },
+  {
+    inn: "200680179", companyName: "QAMASHI ISHLAB CHIQARISH MChJ",
+    district: "Qamashi", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998987771992",
+  },
+  {
+    inn: "305342590", companyName: "IDEAL PALIMER PLAST MChJ",
+    district: "Qamashi", type: "V",
+    products: ["Santexnika jihozlari"], phone: "+998983353355",
+  },
+  {
+    inn: "302376091", companyName: "DAVR DAVRONI SAVDO XK",
+    district: "Qamashi", type: "V",
+    products: ["Alyuminiydan buyumlar"], phone: "+998905171444",
+  },
+
+  // ─── QARSHI TUMANI ────────────────────────────────────────────────
+  {
+    inn: "300573814", companyName: "EKSPRES TEMIR BETON SERVIS MChJ",
+    district: "Qarshi tumani", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998916436016",
+  },
+  {
+    inn: "206242464", companyName: "PERSONAL QURILISH SAVDO MChJ",
+    district: "Qarshi tumani", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998987773323",
+  },
+  {
+    inn: "307449265", companyName: "NEATEST MChJ",
+    district: "Qarshi tumani", type: "V",
+    products: ["Alyuminiydan buyumlar"], phone: "+998914680007",
+  },
+  {
+    inn: "301820309", companyName: "SUXROBBEK-SAVDO LYUKS MChJ",
+    district: "Qarshi tumani", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998998907000",
+  },
+  {
+    inn: "306243365", companyName: "FARTUNE XK",
+    district: "Qarshi tumani", type: "V",
+    products: ["Alyuminiydan buyumlar"], phone: "+998906151313",
+  },
+
+  // ─── QARSHI SHAHRI ───────────────────────────────────────────────
+  {
+    inn: "204708066", companyName: "YANGI TURDAGI TEMIR BETON TEXNOLOGIYASI MChJ",
+    district: "Qarshi", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998752280022",
+  },
+  {
+    inn: "306585257", companyName: "YEVRO PLAST PLYUS INVEST MChJ",
+    district: "Qarshi", type: "V",
+    products: ["Plastmassa santexnika"], phone: "+998905170003",
+  },
+  {
+    inn: "308771769", companyName: "MAXMUD SHAROFAT 777 XK",
+    district: "Qarshi", type: "V",
+    products: ["Plastmassa santexnika"], phone: "+998931926666",
+  },
+  {
+    inn: "302188634", companyName: "BUNYODKOR KAFOLAT SERVIS MChJ",
+    district: "Qarshi", type: "V",
+    products: ["Plastmassa santexnika"], phone: "+998982759881",
+  },
+  {
+    inn: "309385306", companyName: "ALPTOM MChJ",
+    district: "Qarshi", type: "A",
+    products: ["Sendvich panellar"], phone: "+998939309990",
+  },
+  {
+    inn: "305451037", companyName: "AJD GOLDEN GRAIN MChJ",
+    district: "Qarshi", type: "A",
+    products: ["Quyish uchun tayyor beton"], phone: "+998996661511",
+  },
+  {
+    inn: "300081153", companyName: "YABRUH-MEHRIGIYO MChJ",
+    district: "Qarshi", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998987775599",
+  },
+  {
+    inn: "205301218", companyName: "NAXSHAB ANTIQA SAVDO MChJ",
+    district: "Qarshi", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998904269313",
+  },
+  {
+    inn: "306577804", companyName: "GOLD ESFA MChJ",
+    district: "Qarshi", type: "B",
+    products: ["Shag'al va qum mahsulotlari"], phone: "+998909398887",
+  },
+  {
+    inn: "310023091", companyName: "QARSHI BETON KLASTER MChJ",
+    district: "Qarshi", type: "A",  // ← STRATEGIK: allaqachon klaster nomi bor!
+    products: ["Quyish uchun tayyor beton"], phone: "+998914627979",
+  },
+  {
+    inn: "205930844", companyName: "UY-JOY QURILISH LYUKS MChJ",
+    district: "Qarshi", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998339378188",
+  },
+  {
+    inn: "305722086", companyName: "STANDART KAPITAL DIZAYN MChJ",
+    district: "Qarshi", type: "A",
+    products: ["Pishiq g'isht"], phone: "+998975191919",
+  },
+  {
+    inn: "205461731", companyName: "DRONGOTEMIR-BETON SERVIS MChJ",
+    district: "Qarshi", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998973102991",
+  },
+  {
+    inn: "200665773", companyName: "DAVR TEMIR-BETON SERVIS MChJ",
+    district: "Qarshi", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998914655555",
+  },
+  {
+    inn: "306473910", companyName: "ASIAN PLASTIC PRODUCTS MChJ",
+    district: "Qarshi", type: "V",
+    products: ["Plastmassa santexnika"], phone: "+998998883000",
+  },
+  {
+    inn: "302593908", companyName: "ECO MEBEL XK",
+    district: "Qarshi", type: "V",
+    products: ["Alyuminiydan buyumlar"], phone: "+998914673070",
+  },
+  {
+    inn: "306190504", companyName: "SITI KARSHI XK",
+    district: "Qarshi", type: "A",
+    products: ["MDF plitalar"], phone: "+998973114446",
+  },
+  {
+    inn: "205241539", companyName: "ARAB QOVCHIN IQBOLI MChJ",
+    district: "Qarshi", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998973828737",
+  },
+
+  // ─── SHAHRISABZ TUMANI ───────────────────────────────────────────
+  {
+    inn: "310152479", companyName: "EXIM ASR GROUP MChJ",
+    district: "Shahrisabz", type: "A",
+    products: ["Mikrokalsit"], phone: "+998993337687",
+    directorName: "Karimov Rustam",
+  },
+  {
+    inn: "302318147", companyName: "SHAHRISABZ BUNYODKORI MChJ",
+    district: "Shahrisabz", type: "A",
+    products: ["Tabiiy tosh mahsulotlari"], phone: "+998919548288",
+  },
+  {
+    inn: "305218919", companyName: "TOSH-QUM-KON MChJ",
+    district: "Shahrisabz", type: "A",
+    products: ["Quyish uchun tayyor beton"], phone: "+998983008436",
+  },
+  {
+    inn: "306080142", companyName: "HAFIZOV HAMKORLIGI XK",
+    district: "Shahrisabz", type: "V",
+    products: ["Alyuminiydan buyumlar"], phone: "+998973809409",
+  },
+  {
+    inn: "302950383", companyName: "XISOR MAXSUS QURILISH INVEST MChJ",
+    district: "Shahrisabz", type: "A",
+    products: ["Tabiiy tosh mahsulotlari"], phone: "+998973853610",
+  },
+  {
+    inn: "302771812", companyName: "KITOB SAVDO SERVIS MChJ",
+    district: "Shahrisabz", type: "A",
+    products: ["Gips va gips mahsulotlari"], phone: "+998991123119",
+  },
+  {
+    inn: "303260656", companyName: "SARDOR TRANS YO'L QURILISH XK",
+    district: "Shahrisabz", type: "B",
+    products: ["Tabiiy qumlar"], phone: "+998916428500",
+  },
+  {
+    inn: "302147226", companyName: "VULQON ELEKTRON SANOAT QURILISH MChJ",
+    district: "Shahrisabz", type: "V",
+    products: ["Plastmassa santexnika"], phone: "+998996188688",
+  },
+  {
+    inn: "305211699", companyName: "KESH SIFAT G'ISHT XK",
+    district: "Shahrisabz", type: "A",
+    products: ["G'ishtlar, bloklar va plitalar"], phone: "+998916428500",
+  },
+  {
+    inn: "200705785", companyName: "SHAHRISABZ NORUDA MATERIALLARI MChJ",
+    district: "Shahrisabz", type: "A",
+    products: ["Tabiiy tosh mahsulotlari"], phone: "+998973844070",
+  },
+  {
+    inn: "307602384", companyName: "AZIZBEK-SARDOR KAPITAL OK",
+    district: "Shahrisabz shahri", type: "V",
+    products: ["Alyuminiydan buyumlar"], phone: "+998979515435",
+  },
+  {
+    inn: "309006467", companyName: "ORIENT-BETON MChJ",
+    district: "Shahrisabz shahri", type: "A",
+    products: ["Quyish uchun tayyor beton"], phone: "+998909460542",
+  },
+  {
+    inn: "304562342", companyName: "GISSAR TECHNOPARK MChJ",
+    district: "Shahrisabz shahri", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998993390005",
+  },
+  {
+    inn: "300908442", companyName: "LOCHIN-TIMSOLI MChJ",
+    district: "Shahrisabz shahri", type: "A",
+    products: ["Asfalt ishlab chiqarish"], phone: "+998973816740",
+  },
+  {
+    inn: "206030056", companyName: "AZIZOV SHERZOD ABDUMANNONOVICH MChJ",
+    district: "Shahrisabz shahri", type: "A",
+    products: ["Beton va beton mahsulotlari"], phone: "+998911914996",
+  },
+
+  // ─── YAKKABOG' TUMANI ────────────────────────────────────────────
+  {
+    inn: "305316266", companyName: "ULUG'BEK HAMKOR XK",
+    district: "Yakkabog'", type: "A",
+    products: ["Bruschatka, bordyur va marmar toshlar"], phone: "+998919508779",
+  },
+];
+```
+
+## Seed funksiyasi pattern
+```typescript
+// src/db/seeds/run.ts
+import { PrismaClient } from '@prisma/client';
+import { initialMembers } from './members';
+
+const prisma = new PrismaClient();
+
+async function main() {
+  console.log('Seeding 77 members...');
+  for (const m of initialMembers) {
+    await prisma.member.upsert({
+      where: { inn: m.inn },
+      update: {},  // Mavjud bo'lsa o'zgartirma
+      create: {
+        ...m,
+        status: 'PENDING',  // Boshlang'ichda PENDING, keyin ACTIVE ga o'tadi
+      },
+    });
+  }
+  console.log('Done!');
+}
+
+main().finally(() => prisma.$disconnect());
+```

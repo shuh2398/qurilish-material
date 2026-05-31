@@ -1,0 +1,298 @@
+---
+description: Ma'lumotlar bazasi sxemasi — Prisma schema reference
+globs: ["prisma/**", "src/db/**", "src/models/**", "**/*.sql"]
+alwaysApply: false
+---
+
+# Database Schema — QQMIQ
+
+## Asosiy jadvallar (Prisma syntax)
+
+### Member (A'zo)
+```prisma
+model Member {
+  id              String        @id @default(uuid())
+  inn             String        @unique  // INN — asosiy identifikator
+  companyName     String                 // Korxona nomi
+  companyNameUz   String?                // O'zbek tilida (ixtiyoriy)
+  type            MemberType             // A, B, V, K, O
+  status          MemberStatus  @default(PENDING)
+  district        String                 // Tuman: "Kitob", "Qarshi", ...
+  city            String?
+  address         String?
+  phone           String                 // +998XXXXXXXXX
+  email           String?
+  directorName    String                 // Rahbar F.I.O.
+  telegramId      String?       @unique  // Telegram user ID
+  telegramUsername String?
+  products        String[]               // Mahsulot turlari
+  joinedAt        DateTime?              // A'zolik tasdiq sanasi
+  createdAt       DateTime      @default(now())
+  updatedAt       DateTime      @updatedAt
+
+  // Relations
+  contacts        Contact[]
+  dues            MemberDue[]
+  documents       Document[]
+  certifications  Certification[]
+  procurementOrders ProcurementOrder[]
+  exportOrders    ExportOrder[]
+  votes           Vote[]
+  payments        Payment[]
+
+  @@index([type, status])
+  @@index([district])
+  @@index([telegramId])
+}
+
+enum MemberType {
+  A   // Asosiy a'zo — ishlab chiqaruvchi
+  B   // Tarmoq a'zosi — xom ashyo yetkazuvchi
+  V   // Assotsiatlashgan
+  K   // Kuzatuvchi (Qarshi Conch va b.)
+  O   // O'quv muassasasi
+}
+
+enum MemberStatus {
+  ACTIVE
+  PENDING
+  SUSPENDED   // Baddal to'lanmagan
+  EXPELLED    // Kengash chiqargan
+  WITHDRAWN   // O'z xohishi bilan chiqqan
+}
+```
+
+### Contact (Aloqa shaxsi)
+```prisma
+model Contact {
+  id        String   @id @default(uuid())
+  memberId  String
+  member    Member   @relation(fields: [memberId], references: [id])
+  name      String
+  role      String   // "Direktor", "Bosh hisobchi", "Texnik direktor"
+  phone     String
+  email     String?
+  isPrimary Boolean  @default(false)
+  telegramId String?
+}
+```
+
+### MemberDue (A'zolik baddali)
+```prisma
+model MemberDue {
+  id          String    @id @default(uuid())
+  memberId    String
+  member      Member    @relation(fields: [memberId], references: [id])
+  year        Int                        // 2025, 2026, ...
+  amount      BigInt                     // So'mda (5000000)
+  status      DueStatus @default(PENDING)
+  dueDate     DateTime                   // To'lov muddati
+  paidAt      DateTime?
+  paymentId   String?
+  payment     Payment?  @relation(fields: [paymentId], references: [id])
+  createdAt   DateTime  @default(now())
+
+  @@unique([memberId, year])
+  @@index([status, dueDate])
+}
+
+enum DueStatus {
+  PENDING
+  PAID
+  OVERDUE     // Muddati o'tgan
+  WAIVED      // Kechirilib yuborilgan (Kengash qarori)
+}
+```
+
+### Payment (To'lov)
+```prisma
+model Payment {
+  id              String        @id @default(uuid())
+  memberId        String
+  member          Member        @relation(fields: [memberId], references: [id])
+  amount          BigInt                   // So'mda
+  provider        PaymentProvider
+  externalId      String?       @unique    // Payme/Click transaction ID
+  status          PaymentStatus @default(PENDING)
+  description     String?
+  metadata        Json?                    // Provider-specific data
+  createdAt       DateTime      @default(now())
+  completedAt     DateTime?
+  dues            MemberDue[]
+
+  @@index([memberId, status])
+}
+
+enum PaymentProvider { PAYME CLICK CASH TRANSFER }
+enum PaymentStatus   { PENDING COMPLETED FAILED CANCELLED REFUNDED }
+```
+
+### ProcurementRequest (Ulgurji xarid so'rovi)
+```prisma
+model ProcurementRequest {
+  id          String              @id @default(uuid())
+  title       String              // "Ohaktosh xaridi — 2025 Q2"
+  material    String              // "ohaktosh", "gips", "qum-shagal"
+  unit        String              // "tonna", "m3", "dona"
+  minQuantity Decimal             // Minimal lot
+  deadline    DateTime            // Taklif berish muddati
+  status      ProcurementStatus  @default(COLLECTING)
+  createdBy   String              // Member.id
+  createdAt   DateTime            @default(now())
+
+  orders      ProcurementOrder[]
+  suppliers   SupplierOffer[]
+}
+
+model ProcurementOrder {
+  id              String              @id @default(uuid())
+  requestId       String
+  request         ProcurementRequest  @relation(...)
+  memberId        String
+  member          Member              @relation(...)
+  quantity        Decimal
+  confirmedAt     DateTime?
+}
+
+model SupplierOffer {
+  id              String              @id @default(uuid())
+  requestId       String
+  request         ProcurementRequest  @relation(...)
+  supplierName    String
+  pricePerUnit    BigInt              // So'mda
+  totalQuantity   Decimal
+  deliveryDays    Int
+  notes           String?
+  isSelected      Boolean             @default(false)
+  createdAt       DateTime            @default(now())
+}
+
+enum ProcurementStatus { COLLECTING TENDERING AWARDED COMPLETED CANCELLED }
+```
+
+### Certification (Sertifikat)
+```prisma
+model Certification {
+  id          String      @id @default(uuid())
+  memberId    String
+  member      Member      @relation(...)
+  type        CertType    // OzDSt, GOST, CE, ISO_9001, ISO_14001
+  number      String                     // Sertifikat raqami
+  issuedBy    String                     // Kim bergan
+  issuedAt    DateTime
+  expiresAt   DateTime
+  product     String                     // Qaysi mahsulotga
+  documentUrl String?                    // MinIO URL
+  status      CertStatus  @default(ACTIVE)
+  alertSent   Boolean     @default(false) // 30 kun qolganida
+  createdAt   DateTime    @default(now())
+
+  @@index([expiresAt, status])
+}
+
+enum CertType   { OZDST GOST CE ISO_9001 ISO_14001 OTHER }
+enum CertStatus { ACTIVE EXPIRED SUSPENDED }
+```
+
+### Meeting (Yig'ilish)
+```prisma
+model Meeting {
+  id          String      @id @default(uuid())
+  type        MeetingType
+  title       String
+  agenda      String?
+  scheduledAt DateTime
+  location    String?
+  isOnline    Boolean     @default(false)
+  meetLink    String?
+  quorum      Int?        // Minimal kerakli ovozlar soni
+  status      MeetingStatus @default(PLANNED)
+  protocol    String?     // Protokol matni
+  createdAt   DateTime    @default(now())
+
+  votes       Vote[]
+  resolutions Resolution[]
+}
+
+model Vote {
+  id         String    @id @default(uuid())
+  meetingId  String
+  meeting    Meeting   @relation(...)
+  memberId   String
+  member     Member    @relation(...)
+  resolutionId String
+  resolution Resolution @relation(...)
+  choice     VoteChoice
+  votedAt    DateTime  @default(now())
+
+  @@unique([meetingId, memberId, resolutionId])
+}
+
+model Resolution {
+  id          String    @id @default(uuid())
+  meetingId   String
+  text        String
+  votes       Vote[]
+  result      VoteResult?
+}
+
+enum MeetingType   { ANNUAL COUNCIL EMERGENCY COMMISSION }
+enum MeetingStatus { PLANNED ACTIVE COMPLETED CANCELLED }
+enum VoteChoice    { FOR AGAINST ABSTAIN }
+enum VoteResult    { APPROVED REJECTED }
+```
+
+### ExportOrder (Eksport loti)
+```prisma
+model ExportOrder {
+  id           String       @id @default(uuid())
+  destination  String       // "Afg'oniston/Hayraton", "Tojikiston/Panj"
+  product      String
+  totalVolume  Decimal
+  unit         String
+  departureDate DateTime?
+  status       ExportStatus @default(COLLECTING)
+  createdAt    DateTime     @default(now())
+
+  items        ExportOrderItem[]
+}
+
+model ExportOrderItem {
+  id          String      @id @default(uuid())
+  orderId     String
+  order       ExportOrder @relation(...)
+  memberId    String
+  member      Member      @relation(...)
+  quantity    Decimal
+  pricePerUnit BigInt?
+}
+
+enum ExportStatus { COLLECTING CONFIRMED CUSTOMS SHIPPED DELIVERED CANCELLED }
+```
+
+## Alyans platformasi modullari (qo'shilgan)
+Quyidagi modellar `prisma/schema.prisma` ga qo'shilgan (alyans raqamli platformasi):
+
+- **Product** — mahsulotlar katalogi (Member bilan bog'liq). `category, skuCode, capacity, priceFrom`.
+- **Issue** — ishlab chiqaruvchilar muammolari kanali. `IssueCategory/Priority/Status`, `votesCount`
+  ("men ham" ovozi). OPEN → IN_REVIEW → ESCALATED → RESOLVED.
+- **MegaProject + ProjectParticipant** — yirik loyihalarni konsorsium bo'lib bajarish (ulush %, summa).
+- **Expense** — barcha kirim/chiqim shaffofligi (`ExpenseDir INCOME/OUTCOME`, `documentUrl`). Ommaviy dashboard.
+- **Training + TrainingEnrollment** — kadr tayyorlash (O'zstandart/universitet bilan).
+- **MarketingCampaign** — umumiy marketing (`pq365Cover` — PQ-365 kompensatsiyasi).
+
+Member modeliga qo'shildi: `capacityVolume, capacityValue, rawMaterials` + relatsiyalar
+(`productCatalog, issues, projectParts, trainingEnrolls`).
+To'liq spetsifikatsiya: `alyans/04_raqamli_platforma.md`.
+
+## Asosiy indekslar
+- `Member.inn` — UNIQUE (asosiy qidiruv)
+- `Member.telegramId` — UNIQUE (bot auth)
+- `Member.(type, status)` — filtrlash
+- `MemberDue.(status, dueDate)` — muddati o'tgan to'lovlar
+- `Certification.(expiresAt, status)` — muddati yaqinlashganlar
+- `Payment.(memberId, status)` — to'lov tarixi
+
+## Seed ma'lumotlari
+`src/db/seeds/members.ts` — 77 ta korxona boshlang'ich ma'lumotlari (PDF ro'yxatidan).
+Muhim: INN raqamlari allaqachon ma'lum (hujjatdan).

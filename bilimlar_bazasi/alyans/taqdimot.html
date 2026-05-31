@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Qashqadaryo Qurilish Materiallari Alyansi — Taqdimot</title>
+<style>
+  :root{
+    --bg:#0f2940; --bg2:#16395c; --accent:#f2a900; --accent2:#3aa6b9;
+    --text:#f4f7fa; --muted:#aebfcf; --card:rgba(255,255,255,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#06121e;color:var(--text);overflow:hidden}
+  #deck{height:100vh;width:100vw;position:relative}
+  .slide{
+    position:absolute;inset:0;display:none;flex-direction:column;
+    padding:6vh 8vw;background:linear-gradient(135deg,var(--bg),var(--bg2));
+    animation:fade .4s ease}
+  .slide.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .tag{color:var(--accent);font-weight:700;letter-spacing:.15em;font-size:1.1vw;text-transform:uppercase;margin-bottom:1.4vh}
+  h1{font-size:4.6vw;line-height:1.1;margin-bottom:2vh}
+  h2{font-size:3.2vw;line-height:1.15;margin-bottom:3vh;color:#fff}
+  h2 .bar{display:inline-block;width:.5vw;height:3vw;background:var(--accent);margin-right:1.2vw;vertical-align:-.3vw;border-radius:3px}
+  .sub{font-size:1.7vw;color:var(--muted);font-style:italic}
+  ul{list-style:none;display:flex;flex-direction:column;gap:1.8vh;font-size:1.85vw}
+  li{padding-left:3vw;position:relative;line-height:1.35}
+  li::before{content:"";position:absolute;left:0;top:.65vh;width:1.3vw;height:1.3vw;background:var(--accent);border-radius:4px}
+  b,strong{color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(15vw,1fr));gap:2vh;margin-top:1vh}
+  .card{background:var(--card);border:1px solid rgba(255,255,255,.12);border-radius:14px;padding:2.4vh 1.8vw;font-size:1.55vw}
+  .card .h{color:var(--accent);font-weight:700;font-size:1.7vw;margin-bottom:.8vh;display:block}
+  .flow{display:flex;flex-direction:column;gap:1.4vh;font-size:1.8vw}
+  .flow .row{background:var(--card);border-radius:12px;padding:1.6vh 2vw;border-left:.5vw solid var(--accent2)}
+  .center{justify-content:center;align-items:center;text-align:center}
+  .center h1{font-size:5.2vw}
+  .big{font-size:2.6vw;line-height:1.4;text-align:center}
+  .stat{display:flex;gap:3vw;flex-wrap:wrap;margin-top:3vh}
+  .stat .n{font-size:4vw;color:var(--accent);font-weight:800;line-height:1}
+  .stat .l{font-size:1.3vw;color:var(--muted);margin-top:.6vh}
+  table{width:100%;border-collapse:collapse;font-size:1.6vw;margin-top:1vh}
+  td,th{padding:1.4vh 1.2vw;text-align:left;border-bottom:1px solid rgba(255,255,255,.12)}
+  th{color:var(--accent)}
+  .nav{position:fixed;bottom:2.5vh;right:3vw;display:flex;gap:1vw;align-items:center;z-index:10}
+  .nav button{background:var(--card);color:var(--text);border:1px solid rgba(255,255,255,.25);border-radius:8px;font-size:1.3vw;padding:.8vh 1.4vw;cursor:pointer}
+  .nav button:hover{background:var(--accent);color:#06121e}
+  .counter{position:fixed;bottom:2.5vh;left:3vw;color:var(--muted);font-size:1.2vw;z-index:10}
+  .bartrack{position:fixed;top:0;left:0;height:.6vh;background:var(--accent);z-index:20;transition:width .3s}
+  .foot{position:absolute;bottom:2.5vh;left:8vw;color:var(--muted);font-size:1.1vw}
+</style>
+</head>
+<body>
+<div class="bartrack" id="bartrack"></div>
+<div id="deck">
+
+  <!-- 1 Sarlavha -->
+  <section class="slide center active">
+    <div class="tag">Ta'sis taqdimoti · 0-bosqich</div>
+    <h1>QASHQADARYO QURILISH<br>MATERIALLARI ALYANSI</h1>
+    <p class="sub">"Birgalikda — kuchliroq, arzonroq, eksportga qodirroq"</p>
+  </section>
+
+  <!-- 2 Muammo -->
+  <section class="slide">
+    <div class="tag">Muammo</div>
+    <h2><span class="bar"></span>Bozor parchalangan va nomutanosib</h2>
+    <ul>
+      <li><b>663</b> ishlab chiqaruvchi, ammo har biri alohida kurashadi — beton bo'yicha <b>221</b> korxona, eng yirigi atigi <b>19%</b>.</li>
+      <li>Xom ashyo qimmat, logistika tarqoq, eksport kichik partiyada raqobatbardosh emas.</li>
+      <li>Sement — amalda monopoliya (<b>~95%</b> bir zavod), mayda korxona narx kelishuvida kuchsiz.</li>
+      <li>Talab katta (uy-joy, Tallimarjon, Muborak, "Yangi O'zbekiston"), lekin g'isht/inert/asfalt yetishmaydi.</li>
+    </ul>
+    <div class="stat">
+      <div><div class="n">663</div><div class="l">ishlab chiqaruvchi</div></div>
+      <div><div class="n">221</div><div class="l">beton korxonasi</div></div>
+      <div><div class="n">~2.67<span style="font-size:1.6vw">trln</span></div><div class="l">yillik ishlab chiqarish (2026)</div></div>
+      <div><div class="n">16</div><div class="l">tuman/shahar</div></div>
+    </div>
+  </section>
+
+  <!-- 3 Yechim -->
+  <section class="slide center">
+    <div class="tag">Yechim</div>
+    <h1 style="font-size:4vw">ALYANS</h1>
+    <p class="big">Bitta uyushma →<br><b>kollektiv xarid + logistika + eksport + sertifikat + imtiyoz + lobbi</b></p>
+  </section>
+
+  <!-- 4 Foyda -->
+  <section class="slide">
+    <div class="tag">A'zoga foyda</div>
+    <h2><span class="bar"></span>A'zolik nima beradi</h2>
+    <div class="grid">
+      <div class="card"><span class="h">Arzon xom ashyo</span>Birgalikda ulgurji xarid → 5–15% tejov (sement, armatura, kimyo).</div>
+      <div class="card"><span class="h">Umumiy logistika</span>Umumiy transport va ombor, marshrut optimallashtirish.</div>
+      <div class="card"><span class="h">Eksport kanali</span>Termiz–Mozori Sharif, birlashtirilgan partiya, yagona brend.</div>
+      <div class="card"><span class="h">Arzon sertifikat</span>O'zstandart bilan umumiy laboratoriya, ulushli to'lov.</div>
+      <div class="card"><span class="h">Imtiyozlar</span>PQ-365, PQ-139/PQ-44 ko'magidan jamoaviy foydalanish.</div>
+    </div>
+  </section>
+
+  <!-- 5 Kim a'zo -->
+  <section class="slide">
+    <div class="tag">A'zolar</div>
+    <h2><span class="bar"></span>Kim a'zo bo'ladi</h2>
+    <ul>
+      <li>Yirik zavodlar — <b>CONCH</b> (langar / anchor a'zo)</li>
+      <li>O'rta va mayda ishlab chiqaruvchilar — asosiy a'zolik yadrosi</li>
+      <li>Xom ashyo kon egalari — barqaror ta'minot</li>
+      <li><b>EIZ</b> (Erkin iqtisodiy zona) rezidentlari</li>
+      <li>Banklar va universitetlar — hamkor (ovozsiz) a'zolar</li>
+    </ul>
+  </section>
+
+  <!-- 6 Huquqiy shakl -->
+  <section class="slide">
+    <div class="tag">Huquqiy shakl</div>
+    <h2><span class="bar"></span>Ikki bosqichli model</h2>
+    <div class="flow">
+      <div class="row"><b>1-bosqich — Uyushma</b> · tez ro'yxatdan o'tadi, lobbi va koordinatsiya</div>
+      <div class="row"><b>2-bosqich — Klaster (PQ-139)</b> · davlat ko'magi, "Savdo uyi" (MChJ) orqali tijorat</div>
+      <div class="row">"O'zsanoatqurilishmateriallari" uyushmasiga hududiy bo'g'in sifatida ulanish</div>
+    </div>
+  </section>
+
+  <!-- 7 Boshqaruv -->
+  <section class="slide">
+    <div class="tag">Boshqaruv</div>
+    <h2><span class="bar"></span>Boshqaruv strukturasi</h2>
+    <div class="flow">
+      <div class="row"><b>Umumiy yig'ilish</b> (barcha a'zolar) — oliy organ</div>
+      <div class="row"><b>Boshqaruv kengashi</b> (7–9 a'zo: yirik + o'rta + mayda vakillari)</div>
+      <div class="row"><b>Ijro direksiyasi</b> + 4 qo'mita: Xarid · Eksport/marketing · Sifat/laboratoriya · Imtiyoz/huquq</div>
+      <div class="row" style="border-left-color:var(--accent)">⚖️ <b>Ovoz cheklovi 15%</b> — monopoliyaga qarshi himoya</div>
+    </div>
+  </section>
+
+  <!-- 8 Moliya -->
+  <section class="slide">
+    <div class="tag">Moliya</div>
+    <h2><span class="bar"></span>Moliyalashtirish manbalari</h2>
+    <div class="grid">
+      <div class="card"><span class="h">Pog'onali badal</span>Toifaga qarab: yirik / o'rta / mayda / hamkor.</div>
+      <div class="card"><span class="h">Xizmat komissiyasi</span>Umumiy xarid/eksportdan kichik foiz (Savdo uyi).</div>
+      <div class="card"><span class="h">Davlat ko'magi</span>PQ-139 klaster subsidiyasi, PQ-365 kompensatsiyalari.</div>
+      <div class="card"><span class="h">Grantlar</span>Xalqaro tashkilotlar (eksport, MSME).</div>
+      <div class="card"><span class="h">Bank liniyasi</span>O'zsanoatqurilishbank imtiyozli krediti.</div>
+    </div>
+  </section>
+
+  <!-- 9 Yo'l xaritasi -->
+  <section class="slide">
+    <div class="tag">Yo'l xaritasi</div>
+    <h2><span class="bar"></span>Tashkil etish bosqichlari</h2>
+    <table>
+      <tr><th>Qadam</th><th>Muddat</th></tr>
+      <tr><td>Tashabbuskorlar guruhi → manfaat anketasi</td><td>0–4 hafta</td></tr>
+      <tr><td>Tanishtiruv uchrashuvi (hokimiyat + bank)</td><td>4–6 hafta</td></tr>
+      <tr><td>Ustav loyihasi → ta'sis yig'ilishi</td><td>6–10 hafta</td></tr>
+      <tr><td>Yuridik ro'yxatdan o'tish</td><td>10–13 hafta</td></tr>
+      <tr><td>Tezkor g'alabalar (umumiy xarid, laboratoriya, PQ-365)</td><td>~6 oy</td></tr>
+    </table>
+  </section>
+
+  <!-- 10 Tezkor g'alabalar -->
+  <section class="slide">
+    <div class="tag">Tezkor g'alabalar</div>
+    <h2><span class="bar"></span>Birinchi 6 oyda aniq natija</h2>
+    <ul>
+      <li>Umumiy <b>sement / armatura</b> xaridi bo'yicha birinchi ulgurji shartnoma</li>
+      <li>O'zstandart bilan <b>umumiy laboratoriya</b> kelishuvi</li>
+      <li><b>PQ-365</b> imtiyozlari bo'yicha jamoaviy ariza</li>
+    </ul>
+  </section>
+
+  <!-- 11 Chaqiriq -->
+  <section class="slide center">
+    <div class="tag">Chaqiriq</div>
+    <h1 style="font-size:3.6vw">Bugun a'zo bo'ling —<br>birinchi ulgurji xaridda qatnashing</h1>
+    <p class="sub" style="margin-top:3vh">Anketani to'ldiring · Aloqa: ____________________ · Tel: __________</p>
+  </section>
+
+</div>
+
+<div class="counter"><span id="cur">1</span> / <span id="tot">11</span></div>
+<div class="nav">
+  <button onclick="go(-1)">‹ Oldingi</button>
+  <button onclick="go(1)">Keyingi ›</button>
+</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0; const tot=slides.length;
+  document.getElementById('tot').textContent=tot;
+  function show(n){
+    i=Math.max(0,Math.min(tot-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    document.getElementById('cur').textContent=i+1;
+    document.getElementById('bartrack').style.width=((i+1)/tot*100)+'%';
+  }
+  function go(d){show(i+d)}
+  document.addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key))go(1);
+    if(['ArrowLeft','PageUp'].includes(e.key))go(-1);
+    if(e.key==='Home')show(0);
+    if(e.key==='End')show(tot-1);
+    if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+  });
+  show(0);
+</script>
+</body>
+</html>

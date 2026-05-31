@@ -1,0 +1,66 @@
+# ─── Sirlar (HECH QACHON commit qilmang) ──────────────────────────────────────
+.env
+.env.local
+.env.production
+*.pem
+*.key
+
+# ─── Node.js ──────────────────────────────────────────────────────────────────
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ─── Build natijalari ─────────────────────────────────────────────────────────
+dist/
+build/
+*.tsbuildinfo
+.cache/
+
+# ─── Prisma generatsiya artefaktlari ──────────────────────────────────────────
+# (Migratsiya fayllari `prisma/migrations/` saqlanadi — ignore qilinmaydi)
+prisma/dev.db
+prisma/dev.db-journal
+
+# ─── Web frontend ─────────────────────────────────────────────────────────────
+web/node_modules/
+web/dist/
+web/.vite/
+
+# ─── Editor va tizim fayllari ─────────────────────────────────────────────────
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+~$*
+~$~*
+
+# ─── Test va coverage ─────────────────────────────────────────────────────────
+coverage/
+*.lcov
+
+# ─── Logs ─────────────────────────────────────────────────────────────────────
+logs/
+*.log
+
+# ─── Vaqtinchalik va arxiv fayllar ────────────────────────────────────────────
+*.zip
+*.tar.gz
+_tmp/
+_dump.*
+_gen*.py
+_z.*
+_pptx.py
+_add_alyans.py
+_report.py
+
+# ─── ML/Python skript artefaktlari (loyiha analitikasi) ───────────────────────
+__pycache__/
+*.pyc
+.Python
+
+# ─── Docker volumlar ──────────────────────────────────────────────────────────
+pgdata/
+qqmiq_pgdata/

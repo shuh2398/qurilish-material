@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="uz-Cyrl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Қашқадарё Қурилиш Материаллари Альянси — Тақдимот</title>
+<style>
+  :root{
+    --bg:#0f2940; --bg2:#16395c; --accent:#f2a900; --accent2:#3aa6b9;
+    --text:#f4f7fa; --muted:#aebfcf; --card:rgba(255,255,255,.06);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;font-family:"Segoe UI",system-ui,Arial,sans-serif;background:#06121e;color:var(--text);overflow:hidden}
+  #deck{height:100vh;width:100vw;position:relative}
+  .slide{
+    position:absolute;inset:0;display:none;flex-direction:column;
+    padding:5.5vh 7vw;background:linear-gradient(135deg,var(--bg),var(--bg2));
+    animation:fade .4s ease;overflow:hidden}
+  .slide.active{display:flex}
+  @keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+  .tag{color:var(--accent);font-weight:700;letter-spacing:.12em;font-size:1.05vw;text-transform:uppercase;margin-bottom:1.2vh}
+  h1{font-size:4.3vw;line-height:1.12;margin-bottom:2vh}
+  h2{font-size:2.9vw;line-height:1.15;margin-bottom:2.4vh;color:#fff}
+  h2 .bar{display:inline-block;width:.5vw;height:2.7vw;background:var(--accent);margin-right:1vw;vertical-align:-.2vw;border-radius:3px}
+  .sub{font-size:1.6vw;color:var(--muted);font-style:italic}
+  ul{list-style:none;display:flex;flex-direction:column;gap:1.5vh;font-size:1.65vw}
+  li{padding-left:2.6vw;position:relative;line-height:1.3}
+  li::before{content:"";position:absolute;left:0;top:.55vh;width:1.1vw;height:1.1vw;background:var(--accent);border-radius:4px}
+  b,strong{color:var(--accent)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(14vw,1fr));gap:1.6vh 1.4vw;margin-top:1vh}
+  .card{background:var(--card);border:1px solid rgba(255,255,255,.12);border-radius:12px;padding:1.8vh 1.4vw;font-size:1.35vw;line-height:1.3}
+  .card .h{color:var(--accent);font-weight:700;font-size:1.45vw;margin-bottom:.5vh;display:block}
+  .flow{display:flex;flex-direction:column;gap:1.2vh;font-size:1.6vw}
+  .flow .row{background:var(--card);border-radius:10px;padding:1.4vh 1.6vw;border-left:.45vw solid var(--accent2)}
+  .center{justify-content:center;align-items:center;text-align:center}
+  .center h1{font-size:4.8vw}
+  .big{font-size:2.4vw;line-height:1.4;text-align:center}
+  .stat{display:flex;gap:2.6vw;flex-wrap:wrap;margin-top:2.4vh}
+  .stat .n{font-size:3.6vw;color:var(--accent);font-weight:800;line-height:1}
+  .stat .l{font-size:1.15vw;color:var(--muted);margin-top:.5vh}
+  table{width:100%;border-collapse:collapse;font-size:1.4vw;margin-top:1vh}
+  td,th{padding:1.1vh 1vw;text-align:left;border-bottom:1px solid rgba(255,255,255,.12)}
+  th{color:var(--accent)}
+  .nav{position:fixed;bottom:2.2vh;right:2.6vw;display:flex;gap:.8vw;align-items:center;z-index:10}
+  .nav button{background:var(--card);color:var(--text);border:1px solid rgba(255,255,255,.25);border-radius:8px;font-size:1.2vw;padding:.7vh 1.2vw;cursor:pointer}
+  .nav button:hover{background:var(--accent);color:#06121e}
+  .counter{position:fixed;bottom:2.2vh;left:2.6vw;color:var(--muted);font-size:1.1vw;z-index:10}
+  .bartrack{position:fixed;top:0;left:0;height:.55vh;background:var(--accent);z-index:20;transition:width .3s}
+  /* CSS charts */
+  .chart{display:flex;flex-direction:column;gap:1.05vh;margin-top:1.4vh}
+  .hbar{display:flex;align-items:center;gap:1vw;font-size:1.2vw}
+  .hbar .l{width:20vw;text-align:right;color:var(--muted);flex:none;font-size:1.05vw}
+  .hbar .track{flex:1;background:rgba(255,255,255,.08);border-radius:7px;height:2.8vh;overflow:hidden}
+  .hbar .fill{height:100%;border-radius:7px;display:flex;align-items:center;padding:0 .8vw;font-size:1.02vw;font-weight:700;color:#06121e;white-space:nowrap;min-width:fit-content;
+    background:linear-gradient(90deg,var(--accent),#ffcf63);animation:grow .7s ease both}
+  .hbar .fill.mono{background:linear-gradient(90deg,#e0584a,#f3946a);color:#fff}
+  .hbar .fill.comp{background:linear-gradient(90deg,#2f97aa,#5fd3c2)}
+  @keyframes grow{from{width:0 !important;opacity:.3}}
+  .split{display:flex;gap:3vw;align-items:center;margin-top:1.5vh}
+  .donut{flex:none;width:17vw;height:17vw;border-radius:50%;position:relative;animation:fade .8s ease both}
+  .donut::after{content:"";position:absolute;inset:26%;background:var(--bg2);border-radius:50%}
+  .donut .ctr{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:center;align-items:center;z-index:2}
+  .donut .ctr b{font-size:2.6vw;color:var(--accent);line-height:1}
+  .donut .ctr span{font-size:.95vw;color:var(--muted)}
+  .legend{display:flex;flex-direction:column;gap:1vh;font-size:1.3vw}
+  .legend .row{display:flex;align-items:center;gap:.9vw}
+  .legend .dot{width:1.2vw;height:1.2vw;border-radius:3px;flex:none}
+  .ico{font-size:1.9vw;display:block;margin-bottom:.4vh}
+  /* SVG соҳа расмлари */
+  .slide > *{position:relative;z-index:1}
+  .t-ico{position:absolute;top:-1.5vh;right:-1vw;width:6.5vw;height:6.5vw;z-index:1;opacity:.95}
+  .bg-ill{position:absolute;right:1.5vw;bottom:2vh;width:27vw;height:27vw;opacity:.15;z-index:0;pointer-events:none}
+  .hero-band{position:absolute;left:0;bottom:0;width:100%;height:30vh;opacity:.92;z-index:0;pointer-events:none}
+</style>
+</head>
+<body>
+<div class="bartrack" id="bartrack"></div>
+<div id="deck">
+
+  <!-- SVG расмлар кутубхонаси -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+    <symbol id="ico-skyline" viewBox="0 0 400 120">
+      <rect x="10" y="60" width="34" height="60" fill="#16395c"/>
+      <rect x="50" y="40" width="40" height="80" fill="#1d4a73"/>
+      <rect x="96" y="72" width="30" height="48" fill="#16395c"/>
+      <rect x="300" y="50" width="38" height="70" fill="#1d4a73"/>
+      <rect x="344" y="68" width="32" height="52" fill="#16395c"/>
+      <g fill="#f2a900" opacity=".55">
+        <rect x="58" y="48" width="6" height="6"/><rect x="70" y="48" width="6" height="6"/><rect x="82" y="48" width="6" height="6"/>
+        <rect x="58" y="62" width="6" height="6"/><rect x="70" y="62" width="6" height="6"/><rect x="82" y="62" width="6" height="6"/>
+        <rect x="58" y="76" width="6" height="6"/><rect x="70" y="76" width="6" height="6"/><rect x="82" y="76" width="6" height="6"/>
+        <rect x="308" y="58" width="6" height="6"/><rect x="320" y="58" width="6" height="6"/>
+        <rect x="308" y="72" width="6" height="6"/><rect x="320" y="72" width="6" height="6"/>
+      </g>
+      <rect x="170" y="55" width="56" height="65" fill="none" stroke="#3aa6b9" stroke-width="3"/>
+      <line x1="170" y1="72" x2="226" y2="72" stroke="#3aa6b9" stroke-width="2"/>
+      <line x1="170" y1="89" x2="226" y2="89" stroke="#3aa6b9" stroke-width="2"/>
+      <line x1="170" y1="106" x2="226" y2="106" stroke="#3aa6b9" stroke-width="2"/>
+      <line x1="198" y1="55" x2="198" y2="120" stroke="#3aa6b9" stroke-width="2"/>
+      <line x1="250" y1="18" x2="250" y2="120" stroke="#f2a900" stroke-width="4"/>
+      <line x1="150" y1="22" x2="300" y2="22" stroke="#f2a900" stroke-width="4"/>
+      <line x1="180" y1="22" x2="180" y2="42" stroke="#f2a900" stroke-width="2"/>
+      <rect x="176" y="42" width="9" height="9" fill="#f2a900"/>
+      <rect x="0" y="118" width="400" height="2" fill="#3aa6b9"/>
+    </symbol>
+    <symbol id="ico-mixer" viewBox="0 0 120 90">
+      <rect x="4" y="58" width="96" height="7" rx="2" fill="#3aa6b9"/>
+      <path d="M4 38 h22 l9 13 v14 H4 Z" fill="#f2a900"/>
+      <rect x="9" y="42" width="13" height="9" rx="1.5" fill="#06121e" opacity=".55"/>
+      <g transform="rotate(-16 72 40)">
+        <ellipse cx="72" cy="40" rx="31" ry="19" fill="#e9b949"/>
+        <path d="M45 31 q27 -10 54 1 M43 40 q29 -6 58 0 M45 49 q27 9 54 -1" stroke="#06121e" stroke-width="2.2" fill="none" opacity=".35"/>
+      </g>
+      <circle cx="26" cy="70" r="9.5" fill="#13202e" stroke="#3aa6b9" stroke-width="3"/>
+      <circle cx="60" cy="70" r="9.5" fill="#13202e" stroke="#3aa6b9" stroke-width="3"/>
+      <circle cx="82" cy="70" r="9.5" fill="#13202e" stroke="#3aa6b9" stroke-width="3"/>
+    </symbol>
+    <symbol id="ico-quarry" viewBox="0 0 120 100">
+      <path d="M2 78 L34 28 L60 78 Z" fill="#1d4a73"/>
+      <path d="M40 78 L70 18 L100 78 Z" fill="#16395c"/>
+      <path d="M58 34 L70 18 L82 34 Z" fill="#eef3f7" opacity=".85"/>
+      <rect x="2" y="78" width="116" height="4" fill="#3aa6b9"/>
+      <g fill="#f2a900"><path d="M86 70 q8 -6 16 0 v14 h-16 Z"/><path d="M100 74 q7 -5 14 0 v10 h-14 Z" opacity=".8"/></g>
+      <g fill="#eef3f7" opacity=".55"><circle cx="80" cy="60" r="1.6"/><circle cx="88" cy="56" r="1.4"/><circle cx="95" cy="62" r="1.3"/><circle cx="84" cy="50" r="1.2"/></g>
+    </symbol>
+    <symbol id="ico-window" viewBox="0 0 100 100">
+      <rect x="14" y="10" width="72" height="82" rx="3" fill="none" stroke="#f2a900" stroke-width="6"/>
+      <line x1="50" y1="12" x2="50" y2="90" stroke="#f2a900" stroke-width="5"/>
+      <line x1="16" y1="51" x2="84" y2="51" stroke="#f2a900" stroke-width="5"/>
+      <rect x="20" y="16" width="24" height="29" fill="#3aa6b9" opacity=".30"/>
+      <rect x="56" y="16" width="24" height="29" fill="#3aa6b9" opacity=".30"/>
+      <rect x="20" y="57" width="24" height="29" fill="#3aa6b9" opacity=".30"/>
+      <rect x="56" y="57" width="24" height="29" fill="#3aa6b9" opacity=".30"/>
+      <rect x="42" y="55" width="5" height="14" rx="2" fill="#06121e" opacity=".5"/>
+    </symbol>
+    <symbol id="ico-brick" viewBox="0 0 120 100">
+      <g fill="#f2a900" stroke="#06121e" stroke-width="2" opacity=".92">
+        <rect x="8" y="22" width="32" height="14"/><rect x="44" y="22" width="32" height="14"/><rect x="80" y="22" width="32" height="14"/>
+        <rect x="-8" y="40" width="32" height="14"/><rect x="28" y="40" width="32" height="14"/><rect x="64" y="40" width="32" height="14"/><rect x="100" y="40" width="20" height="14"/>
+        <rect x="8" y="58" width="32" height="14"/><rect x="44" y="58" width="32" height="14"/><rect x="80" y="58" width="32" height="14"/>
+        <rect x="-8" y="76" width="32" height="14"/><rect x="28" y="76" width="32" height="14"/><rect x="64" y="76" width="32" height="14"/><rect x="100" y="76" width="20" height="14"/>
+      </g>
+    </symbol>
+    <symbol id="ico-factory" viewBox="0 0 100 100">
+      <path d="M14 88 V52 l18 12 V52 l18 12 V40 h22 v48 Z" fill="#1d4a73" stroke="#3aa6b9" stroke-width="2"/>
+      <rect x="64" y="24" width="8" height="18" fill="#3aa6b9"/>
+      <g transform="translate(70 64)" fill="#f2a900">
+        <circle r="14"/><circle r="6" fill="#16395c"/>
+        <rect x="-3" y="-20" width="6" height="8"/><rect x="-3" y="12" width="6" height="8"/><rect x="-20" y="-3" width="8" height="6"/><rect x="12" y="-3" width="8" height="6"/>
+      </g>
+    </symbol>
+  </defs></svg>
+
+  <!-- 1 -->
+  <section class="slide center active">
+    <div class="tag">Таъсис тақдимоти · 0-босқич</div>
+    <h1>ҚАШҚАДАРЁ ҚУРИЛИШ<br>МАТЕРИАЛЛАРИ АЛЬЯНСИ</h1>
+    <p class="sub">«Бирга — кучлироқ, арзонроқ, экспортга қодирроқ»</p>
+    <svg class="hero-band"><use href="#ico-skyline"/></svg>
+  </section>
+
+  <!-- 1b -->
+  <section class="slide">
+    <div class="tag">Бугунги ҳолат · 2026</div>
+    <h2><span class="bar"></span>Вилоят қурилиш материаллари бозори — рақамларда</h2>
+    <div class="stat">
+      <div><div class="n">663</div><div class="l">фаол корхона</div></div>
+      <div><div class="n">~2.67<span style="font-size:1.5vw"> трлн</span></div><div class="l">йиллик қиймат (2026), сўм</div></div>
+      <div><div class="n">33</div><div class="l">маҳсулот тури</div></div>
+      <div><div class="n">16</div><div class="l">туман/шаҳар</div></div>
+    </div>
+    <div class="split">
+      <div class="donut" style="background:conic-gradient(#f2a900 0 53.1%,#3aa6b9 53.1% 71.1%,#5fd3c2 71.1% 78%,#6a8caf 78% 84.7%,#9b7fb0 84.7% 88.8%,rgba(255,255,255,.18) 88.8% 100%)">
+        <div class="ctr"><b>53%</b><span>Китоб тумани</span></div>
+      </div>
+      <div class="legend">
+        <div class="row"><span class="dot" style="background:#f2a900"></span>Китоб тумани — 185 корхона · <b>53.1%</b></div>
+        <div class="row"><span class="dot" style="background:#3aa6b9"></span>Қарши шаҳри — 93 · 18.0%</div>
+        <div class="row"><span class="dot" style="background:#5fd3c2"></span>Шаҳрисабз тумани — 75 · 6.9%</div>
+        <div class="row"><span class="dot" style="background:#6a8caf"></span>Қарши тумани — 30 · 6.7%</div>
+        <div class="row"><span class="dot" style="background:#9b7fb0"></span>Ғузор тумани — 34 · 4.1%</div>
+        <div class="row"><span class="dot" style="background:rgba(255,255,255,.25)"></span>Қолган 11 туман/шаҳар — 246 · ~11.2%</div>
+      </div>
+    </div>
+    <p style="margin-top:1.2vh;font-size:1.1vw;color:var(--muted)">Манба: вилоят стат. базаси таҳлили, 2026. Қиймат бўйича ишлаб чиқариш Китоб туманида жамланган (цемент + микрокальцит кластери).</p>
+  </section>
+
+  <!-- 1c -->
+  <section class="slide">
+    <div class="tag">Бугунги ҳолат · рақобат (HHI)</div>
+    <h2><span class="bar"></span>Қайси бозор монополия, қайси бири тарқоқ</h2>
+    <p style="font-size:1.18vw;color:var(--muted);margin-bottom:.4vh">Устунлар — етакчи корхонанинг <b>улуши</b> (рўйхатдаги расмий ишлаб чиқариш ичида, 2026). Ёрлиқда: корхона сони · рўйхатдаги расмий и/ч (сўм). <span style="color:#f3946a;font-weight:700">Қизил — монополия</span>, <span style="color:#5fd3c2;font-weight:700">кўк — рақобатли</span>.</p>
+    <div class="chart">
+      <div class="hbar"><span class="l">Оҳак · 2 корх · 3 млрд</span><div class="track"><div class="fill mono" style="width:96.5%">96.5% · монополия</div></div></div>
+      <div class="hbar"><span class="l">Цемент · 2 корх · 1 041 млрд</span><div class="track"><div class="fill mono" style="width:94.9%">94.9% · CONCH · HHI 9041</div></div></div>
+      <div class="hbar"><span class="l">Гипс · 6 корх · 9 млрд</span><div class="track"><div class="fill mono" style="width:81%">81%</div></div></div>
+      <div class="hbar"><span class="l">Лок-бўёқ · 8 корх · 35 млрд</span><div class="track"><div class="fill mono" style="width:78.7%">78.7%</div></div></div>
+      <div class="hbar"><span class="l">Алюмин буюмлар · 85 корх · 131 млрд</span><div class="track"><div class="fill comp" style="width:21.5%">21.5%</div></div></div>
+      <div class="hbar"><span class="l">Бетон · 221 корх · 498 млрд</span><div class="track"><div class="fill comp" style="width:18.7%">18.7% · рақобатли · HHI 828</div></div></div>
+      <div class="hbar"><span class="l">Бўр · 90 корх · 176 млрд</span><div class="track"><div class="fill comp" style="width:6.4%">6.4% · жуда тарқоқ</div></div></div>
+    </div>
+    <p style="margin-top:1vh;font-size:1.16vw;color:var(--accent)">▸ Икки муаммо — битта ечим: монополлашган бозорда (цемент) майда корхона нарх олдида кучсиз; тарқоқ бозорда (бетон, бўр) юзлаб корхона алоҳида курашади. Альянс иккаласини ҳам ҳал қилади.</p>
+    <p style="margin-top:.6vh;font-size:.95vw;color:var(--muted)">Эслатма: рақамлар рўйхатдан ўтган корхоналар ишлаб чиқаришидан. Норасмий ишлаб чиқариш (оҳакпаз, майда кон) ва бошқа вилоятдан кириш ҳисобга олинмаган — оҳак, бўр, қум каби соҳаларда реал бозор каттароқ.</p>
+  </section>
+
+  <!-- 1d -->
+  <section class="slide">
+    <div class="tag">Бугунги ҳолат · бўшлиқ ва имконият</div>
+    <h2><span class="bar"></span>Импорт ўрнини босиш — қайси заводлар керак</h2>
+    <p style="font-size:1.25vw;color:var(--muted);margin-bottom:.8vh">Таҳлил кўрсатди: айрим маҳсулотлар вилоятда деярли ишлаб чиқарилмайди (импорт қилинади) ёки 1–2 ўйинчи қўлида. Альянс шу бўшлиқларга биргаликда, рискни тақсимлаб, янги ишлаб чиқариш ташкил қилиши мумкин.</p>
+    <div class="grid">
+      <div class="card"><span class="ico">🏭</span><span class="h">Бўш бозор / монополия → янги завод</span>Сэндвич-панел, асбест-шифер, сантехника, ойнага ишлов, МДФ пилита, лок-бўёқ, оҳак — маҳаллий и/ч деярли йўқ ёки битта корхона.</div>
+      <div class="card"><span class="ico">📈</span><span class="h">Талаб бор, ўйинчи кам → кенгайтириш</span>Микрокальцит (навли/экспорт), қуйиш учун тайёр бетон, табиий тош, керамик ғишт — қўшимча қувват ўринли.</div>
+      <div class="card"><span class="ico">🎯</span><span class="h">Тўйинган → янги завод эмас, фарқланиш</span>Бетон (221), бўр (90), алюмин буюмлар (85) — сифат, бренд ва экспорт орқали ажралиш.</div>
+    </div>
+    <p style="margin-top:1.4vh;font-size:1.2vw;color:var(--accent)">▸ Альянс + ПҚ-139 + ЭИЗ → бўш бозорларга йўналтирилган, кафолатланган талабли (аъзолар сотиб олади) қўшма инвестиция.</p>
+    <svg class="bg-ill"><use href="#ico-factory"/></svg>
+  </section>
+
+  <!-- 2 -->
+  <section class="slide">
+    <div class="tag">Муаммо</div>
+    <h2><span class="bar"></span>Бозор парчаланган ва номутаносиб</h2>
+    <ul>
+      <li><b>663</b> ишлаб чиқарувчи, аммо ҳар бири алоҳида курашади — бетон бўйича <b>221</b> корхона, энг йириги атиги <b>19%</b>.</li>
+      <li>Хом ашё базаси бой (цемент хом ашёси <b>261 млн т</b>, гипс <b>18.7 млн т</b>, шиша <b>33 млн т</b>), лекин логистика тарқоқ, экспорт кичик партияда рақобатбардош эмас.</li>
+      <li>Вилоятда йирик цемент заводи деярли ягона (Qarshi Conch, 1.2→2.4 млн т) — маҳаллий харидор унга боғлиқ ёки бошқа вилоятдан қиммат ташийди. Миллий миқёсда цемент <b>қувват ~2 баробар ортиқча</b> (37 завод).</li>
+      <li>Талаб катта (уй-жой, Талимаржон, Муборак, «Янги Ўзбекистон»), лекин ғишт/инерт/асфальт етишмайди.</li>
+    </ul>
+    <div class="stat">
+      <div><div class="n">663</div><div class="l">ишлаб чиқарувчи</div></div>
+      <div><div class="n">221</div><div class="l">бетон корхонаси</div></div>
+      <div><div class="n">~2.67<span style="font-size:1.5vw"> трлн</span></div><div class="l">йиллик қурилиш материаллари (2026)</div></div>
+      <div><div class="n">16</div><div class="l">туман/шаҳар</div></div>
+    </div>
+    <p style="margin-top:1vh;font-size:.95vw;color:var(--muted)">Манба: QQMIQ базаси (663/221/19%); qashstat.uz, Gazeta.uz, CemNet (захира ва цемент рақамлари).</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="slide center">
+    <div class="tag">Ечим</div>
+    <h1 style="font-size:3.8vw">АЛЬЯНС</h1>
+    <p class="big">Битта уюшма →<br><b>коллектив харид + логистика + экспорт + сертификат + имтиёз + лобби</b></p>
+    <svg class="hero-band"><use href="#ico-skyline"/></svg>
+  </section>
+
+  <!-- 4 -->
+  <section class="slide">
+    <div class="tag">Аъзолар</div>
+    <h2><span class="bar"></span>Ким аъзо бўлади</h2>
+    <ul>
+      <li>Йирик заводлар — <b>CONCH</b> (лангар / anchor аъзо)</li>
+      <li>Ўрта ва майда ишлаб чиқарувчилар — асосий аъзолик ядроси</li>
+      <li>Хом ашё кон эгалари — барқарор таъминот</li>
+      <li><b>ЭИЗ</b> (Эркин иқтисодий зона) резидентлари</li>
+      <li>Банклар ва университетлар — ҳамкор (овозсиз) аъзолар</li>
+    </ul>
+  </section>
+
+  <!-- 5 -->
+  <section class="slide">
+    <div class="tag">Ҳуқуқий шакл</div>
+    <h2><span class="bar"></span>Икки босқичли модель</h2>
+    <div class="flow">
+      <div class="row"><b>1-босқич — Уюшма</b> · тез рўйхатдан ўтади, лобби ва координация</div>
+      <div class="row"><b>2-босқич — Кластер (ПҚ-139)</b> · давлат кўмаги, «Савдо уйи» (МЧЖ) орқали тижорат</div>
+      <div class="row">«Ўзсаноатқурилишматериаллари» уюшмасига ҳудудий бўғин сифатида уланиш</div>
+    </div>
+  </section>
+
+  <!-- 6 -->
+  <section class="slide">
+    <div class="tag">Бошқарув</div>
+    <h2><span class="bar"></span>Бошқарув структураси</h2>
+    <div class="flow">
+      <div class="row"><b>Умумий йиғилиш</b> (барча аъзолар) — олий орган</div>
+      <div class="row"><b>Бошқарув кенгаши</b> (7–9 аъзо: йирик + ўрта + майда вакиллари)</div>
+      <div class="row"><b>Ижро дирекцияси</b> + қўмиталар: Харид · Экспорт/маркетинг · Сифат/лаборатория · Имтиёз/ҳуқуқ · Умумий хизматлар маркази</div>
+      <div class="row" style="border-left-color:var(--accent)">⚖️ <b>Овоз чекови 15%</b> — монополияга қарши ҳимоя</div>
+    </div>
+  </section>
+
+  <!-- 7 -->
+  <section class="slide">
+    <div class="tag">Қўшилган қиймат · 1/3</div>
+    <h2><span class="bar"></span>Аъзога аниқ фойда (1–5)</h2>
+    <div class="grid">
+      <div class="card"><span class="h">1. Умумий улгуржи харид</span>Арматура, кимё, инерт — консолидация → улгуржи чегирма. Цементда: биржа эмас, тўғридан-тўғри шартнома (75% волюм) + тескари тендер орқали тежаш.</div>
+      <div class="card"><span class="h">2. Лаборатория ва сифат</span>Ўзстандарт билан умумий лаборатория, улушли тўлов.</div>
+      <div class="card"><span class="h">3. Умумий экспорт канали</span>Термиз–Мозори Шариф, ягона бренд, Certificate of Origin.</div>
+      <div class="card"><span class="h">4. Имтиёзлардан бирга</span>ПҚ-365, ПҚ-139/ПҚ-44 — марказлашган ариза.</div>
+      <div class="card"><span class="h">5. Билим ва кадр</span>Хорижий мутахассис билан биргаликда ўқитиш (ПҚ-126 қоплайди).</div>
+    </div>
+  </section>
+
+  <!-- 8 -->
+  <section class="slide">
+    <div class="tag">Қўшилган қиймат · 2/3</div>
+    <h2><span class="bar"></span>Аъзога аниқ фойда (6–10)</h2>
+    <div class="grid">
+      <div class="card"><span class="h">6. Маркетинг ва кўргазма</span>Ягона бренд, форум, ярмарка, умумий стенд (ПҚ-365 50–100% қоплайди).</div>
+      <div class="card"><span class="h">7. Рақамли платформа</span>Барча функция битта тизимда (QQMIQ негизида).</div>
+      <div class="card"><span class="h">8. Умумий хизматлар маркази</span>Юрист, меҳнат/ёнғин хавфсизлиги, бухгалтерия/IFRS, рақамлаштириш.</div>
+      <div class="card"><span class="h">9. Мега-лойиҳа консорциуми</span>Йирик буюртмани аъзолар бирга бажаради → кафолатланган улуш.</div>
+      <div class="card"><span class="h">10. «Қашқадарё сифати» бренди</span>Умумий сифат белгиси → ишонч + нарх устамаси.</div>
+    </div>
+  </section>
+
+  <!-- 9 -->
+  <section class="slide">
+    <div class="tag">Қўшилган қиймат · 3/3</div>
+    <h2><span class="bar"></span>Аъзога аниқ фойда (11–15)</h2>
+    <div class="grid">
+      <div class="card"><span class="h">11. Бозор маълумотлари</span>Нарх индекси, талаб прогнози, «ким қаерда нима қуряпти».</div>
+      <div class="card"><span class="h">12. Саноат симбиози</span>Бир корхона чиқиндиси бошқасига хом ашё (Калундборг модели).</div>
+      <div class="card"><span class="h">13. Ички низоларни ҳал қилиш</span>Медиация/арбитраж — судга бормай, тез ва арзон.</div>
+      <div class="card"><span class="h">14. Жамоавий ижтимоий пакет</span>Ходимлар учун арзон соғлиқ суғуртаси → кадрни ушлаб туриш.</div>
+      <div class="card"><span class="h">15. Ички кооперация</span>Аъзолар бир-бирига мижоз, етказиб берувчи, субпудратчи.</div>
+    </div>
+  </section>
+
+  <!-- 9a -->
+  <section class="slide">
+    <div class="tag">Вакиллик қуввати</div>
+    <h2><span class="bar"></span>Иштирокчилар таркиби — 137 корхона</h2>
+    <p style="font-size:1.25vw;color:var(--muted);margin-bottom:.6vh">Рўйхатга олинган 137 корхона соҳалар бўйича. Юқори 4 соҳа — иштирокчиларнинг <b>~70%и</b>; альянс хизматларини аввал шуларга қаратади. <span style="font-style:italic">(İMSAD/NRMCA усули: «биз секторнинг катта қисмини ифодалаймиз».)</span></p>
+    <table style="font-size:1.3vw;margin-top:.4vh">
+      <tr><th>Соҳа</th><th>Корхона</th><th>Улуш</th></tr>
+      <tr style="background:rgba(242,169,0,.12)"><td>Бетон ва темир-бетон</td><td><b>41</b></td><td><b style="color:var(--accent)">30%</b></td></tr>
+      <tr style="background:rgba(242,169,0,.12)"><td>Бўр, микрокальцит, оҳак</td><td><b>20</b></td><td><b style="color:var(--accent)">15%</b></td></tr>
+      <tr style="background:rgba(242,169,0,.12)"><td>Эшик-ром, алюмин/пластик профиль</td><td><b>18</b></td><td><b style="color:var(--accent)">13%</b></td></tr>
+      <tr style="background:rgba(242,169,0,.12)"><td>Ғишт, блок, газоблок</td><td><b>16</b></td><td><b style="color:var(--accent)">12%</b></td></tr>
+      <tr><td>Табиий тош (гранит, мармар, травертин)</td><td>10</td><td>7%</td></tr>
+      <tr><td>Бўёқ, лак, қуруқ аралашма</td><td>7</td><td>5%</td></tr>
+      <tr><td>Қум-шағал, гипс, цемент, асфальт, бошқа</td><td>25</td><td>18%</td></tr>
+    </table>
+    <p style="margin-top:1vh;font-size:1.2vw;color:var(--accent)">▸ Кейинги слайдларда — ҳар бир етакчи соҳага мосланган аниқ фойда.</p>
+  </section>
+
+  <!-- 9b -->
+  <section class="slide">
+    <div class="tag">Бетон ишлаб чиқарувчилар учун</div>
+    <h2><span class="bar"></span>Бетончи альянсга қўшилса нима ютади<svg class="t-ico"><use href="#ico-mixer"/></svg></h2>
+    <p style="font-size:1.25vw;color:var(--muted);margin-bottom:.6vh">Тахминий мисол: ўрта корхона — <b>30 000 м³/йил</b> бетон (М300, ~10 000 т цемент). Бетончи цемент <b>харидори</b> бўлгани учун энг катта фойда ундан. Қуйида — цементни атиги <b>5% арзон</b> олган тақдирдаги эҳтиёткор ҳисоб.</p>
+    <table style="font-size:1.25vw;margin-top:.4vh">
+      <tr><th>Фойда</th><th>Қандай олинади</th><th>Йиллик самара</th></tr>
+      <tr><td>Цемент −5%</td><td>Тўғридан-тўғри шартнома (75% волюм) + тескари тендер</td><td><b style="color:var(--accent)">~300 млн сўм</b></td></tr>
+      <tr><td>Инерт (қум-шағал) −5%</td><td>Кон эгаси аъзолар орқали умумий таъминот</td><td><b style="color:var(--accent)">~150 млн сўм</b></td></tr>
+      <tr><td>Лаборатория + М-маркаси</td><td>Умумий лаб (якка лаб ~300–500 млн ўрнига улуш)</td><td><b style="color:var(--accent)">~80 млн сўм</b></td></tr>
+      <tr><td>Кимёвий қўшимча −10%</td><td>Умумий импорт, контрафактсиз</td><td><b style="color:var(--accent)">~30 млн сўм</b></td></tr>
+      <tr><td>Миксер + бетононасос</td><td>Умумий парк ижараси → сотиб олиш шарт эмас</td><td><b style="color:var(--accent)">~3 млрд сўм капиталдан озод</b></td></tr>
+      <tr><td>Мега-лойиҳа консорциуми</td><td>Талимаржон/Муборак/уй-жой тендерига бирга кириш</td><td><b style="color:var(--accent)">+ янги даромад</b></td></tr>
+      <tr><td>Факторинг</td><td>Пудратчи кеч тўласа ҳам касса узилмайди</td><td><b style="color:var(--accent)">кредит фоизида тежаш</b></td></tr>
+      <tr style="background:rgba(242,169,0,.14)"><td><b>ЖАМИ</b></td><td><b>Йиллик тежаш + бир марталик капитал озодлиги</b></td><td><b style="color:var(--accent)">~560 млн сўм/йил + ~3 млрд</b></td></tr>
+    </table>
+    <p style="margin-top:1vh;font-size:1.2vw;color:var(--muted)"><span style="font-style:italic">Намунавий, эҳтиёткор ҳисоб (30 000 м³/йил, цемент −5%). Корхона ҳажми катта бўлса — фойда мутаносиб ошади.</span></p>
+  </section>
+
+  <!-- 9c -->
+  <section class="slide">
+    <div class="tag">Бўр · микрокальцит · оҳак</div>
+    <h2><span class="bar"></span>Микрокальцит ишлаб чиқарувчилар учун<svg class="t-ico"><use href="#ico-quarry"/></svg></h2>
+    <p style="font-size:1.25vw;color:var(--muted);margin-bottom:.6vh">Рўйхатда <b>20 корхона (15%)</b> — асосан Китоб кластери. Микрокальцит/бўр — бўёқ, пластик, қоғоз, ПВХ саноати учун тўлдиргич. Бетондан фарқли: бу маҳсулот <b>экспорт қилинади</b> — шунинг учун альянснинг экспорт канали айнан шу сегментга мос.</p>
+    <table style="font-size:1.3vw;margin-top:.4vh">
+      <tr><th>Фойда</th><th>Қандай олинади</th><th>Самара</th></tr>
+      <tr><td>Экспорт канали</td><td>Ягона бренд, Certificate of Origin, контейнер консолидацияси</td><td><b style="color:var(--accent)">четга чиқиш + юқори нарх</b></td></tr>
+      <tr><td>Сифат / нозиклик стандарти</td><td>Умумий лаб — фракция ва оқлик даражаси сертификати</td><td><b style="color:var(--accent)">навли маҳсулот = 2–3× нарх</b></td></tr>
+      <tr><td>Умумий майдалаш / классификатор</td><td>Қиммат майин тегирмон — умумий парк</td><td><b style="color:var(--accent)">капиталдан озод</b></td></tr>
+      <tr><td>B2B тўғридан-тўғри сотув</td><td>Бўёқ / пластик / қоғоз заводларига</td><td><b style="color:var(--accent)">барқарор буюртма</b></td></tr>
+      <tr><td>Хом ашё (оҳактош / мармар кони)</td><td>Кон эгаси аъзолар билан координация</td><td><b style="color:var(--accent)">арзон, барқарор</b></td></tr>
+    </table>
+    <p style="margin-top:1vh;font-size:1.2vw;color:var(--muted)"><span style="font-style:italic">Энг катта имконият — навсиз кукунни эмас, сертификатланган навли маҳсулотни экспортга чиқариш.</span></p>
+  </section>
+
+  <!-- 9d -->
+  <section class="slide">
+    <div class="tag">Эшик-ром · профиль · ойна</div>
+    <h2><span class="bar"></span>Эшик-ром ишлаб чиқарувчилар учун<svg class="t-ico"><use href="#ico-window"/></svg></h2>
+    <p style="font-size:1.25vw;color:var(--muted);margin-bottom:.6vh">Рўйхатда <b>18 корхона (13%)</b>. Бу сегмент хом ашёни (алюмин, ПВХ профиль, ойна, фурнитура) кўпинча <b>импорт қилади</b> — таннархнинг ~60–70%и шу. Энг катта рычаг — умумий импорт.</p>
+    <table style="font-size:1.3vw;margin-top:.4vh">
+      <tr><th>Фойда</th><th>Қандай олинади</th><th>Самара</th></tr>
+      <tr><td>Хом ашё импорти −5–10%</td><td>Умумий импорт + божхона/логистика консолидацияси</td><td><b style="color:var(--accent)">таннарх тушиши</b></td></tr>
+      <tr><td>B2B marketplace</td><td>Қурилиш лойиҳалари ва девелоперларга тўғридан-тўғри</td><td><b style="color:var(--accent)">янги буюртма</b></td></tr>
+      <tr><td>Умумий шоурум + бренд</td><td>Ягона кўргазма, ярмарка (ПҚ-365 қоплайди)</td><td><b style="color:var(--accent)">сотув ўсиши</b></td></tr>
+      <tr><td>Сертификат / стандарт</td><td>Энергиятежамкор дераза стандарти, умумий лаб</td><td><b style="color:var(--accent)">давлат лойиҳаларига кириш</b></td></tr>
+    </table>
+    <p style="margin-top:1vh;font-size:1.2vw;color:var(--muted)"><span style="font-style:italic">Хом ашё импорти улуши катта бўлгани учун умумий харид бу сегментга энг тез фойда беради.</span></p>
+  </section>
+
+  <!-- 9e -->
+  <section class="slide">
+    <div class="tag">Ғишт · блок · газоблок</div>
+    <h2><span class="bar"></span>Ғишт ишлаб чиқарувчилар учун<svg class="t-ico"><use href="#ico-brick"/></svg></h2>
+    <p style="font-size:1.25vw;color:var(--muted);margin-bottom:.6vh">Рўйхатда <b>16 корхона (12%)</b>. Ғишт печлари газ/энергияга боғлиқ — энг катта дард шу. Маҳсулот оғир ва арзон → логистика катта улуш эгаллайди.</p>
+    <table style="font-size:1.3vw;margin-top:.4vh">
+      <tr><th>Фойда</th><th>Қандай олинади</th><th>Самара</th></tr>
+      <tr><td>Газ / энергия таъминоти</td><td>Жамоавий лобби + ПҚ имтиёзлари орқали лимит</td><td><b style="color:var(--accent)">узлуксиз и/ч (энергия ~30–40%)</b></td></tr>
+      <tr><td>Лой / хом ашё кони</td><td>Кон эгаси аъзолар координацияси</td><td><b style="color:var(--accent)">арзон, барқарор хом ашё</b></td></tr>
+      <tr><td>Логистика консолидацияси</td><td>Оғир юкни умумий ташиш / омбор</td><td><b style="color:var(--accent)">етказиш нархи тушиши</b></td></tr>
+      <tr><td>Сертификат (М100 / М125)</td><td>Умумий лаб — мустаҳкамлик маркаси</td><td><b style="color:var(--accent)">давлат лойиҳаларига кириш</b></td></tr>
+      <tr><td>Мега-лойиҳа таъминоти</td><td>Уй-жой дастурлари — катта ҳажм консорциуми</td><td><b style="color:var(--accent)">кафолатланган буюртма</b></td></tr>
+    </table>
+    <p style="margin-top:1vh;font-size:1.2vw;color:var(--muted)"><span style="font-style:italic">Газ лимити ва логистика — ғиштчининг икки асосий муаммоси; альянс айнан шуларни ҳал қилади.</span></p>
+  </section>
+
+  <!-- 10 -->
+  <section class="slide">
+    <div class="tag">Жаҳон тажрибаси</div>
+    <h2><span class="bar"></span>Модель асослари</h2>
+    <table style="font-size:1.3vw">
+      <tr><th>Модель</th><th>Миқёс (рақам)</th><th>Сабоқ</th></tr>
+      <tr><td>Türkiye İMSAD 🇹🇷</td><td>85 корхона + 60 уюшма + 5 универ; сектор экспорти $32 млрд</td><td>«Соябон» аралаш аъзолик</td></tr>
+      <tr><td>Confindustria Ceramica / Sassuolo 🇮🇹</td><td>300 корхона, миллий и/ч 80%, экспорт 85%, €4 млрд</td><td>Кластер + ягона бренд («Ceramics of Italy») + порт логистикаси</td></tr>
+      <tr><td>NRMCA 🇺🇸</td><td>Аъзолари бозорнинг 65–75%ини беради</td><td>Бенчмарк маълумот + сертификат курслари + лобби</td></tr>
+      <tr><td>CEMBUREAU 🇪🇺</td><td>Аъзо = миллий уюшмалар</td><td>Ягона лобби/вакиллик (ишчи гуруҳлар)</td></tr>
+      <tr><td>Mondragón 🇪🇸</td><td>81 кооператив, ўз банки €31 млрд</td><td>Ўз фонди (фойданинг 10%и) + банк + университет</td></tr>
+    </table>
+  </section>
+
+  <!-- 11 -->
+  <section class="slide">
+    <div class="tag">Молиялаштириш</div>
+    <h2><span class="bar"></span>Молиялаштириш манбалари</h2>
+    <div class="grid">
+      <div class="card"><span class="h">Поғонали бадал</span>Тоифага қараб: йирик / ўрта / майда / ҳамкор.</div>
+      <div class="card"><span class="h">Хизмат комиссияси</span>Умумий харид/экспортдан кичик фоиз (Савдо уйи).</div>
+      <div class="card"><span class="h">Давлат кўмаги</span>ПҚ-139 субсидия, ПҚ-365 компенсациялар.</div>
+      <div class="card"><span class="h">Грантлар</span>Халқаро ташкилотлар (экспорт, MSME).</div>
+      <div class="card"><span class="h">Банк линияси</span>Ўзсаноатқурилишбанк имтиёзли кредити.</div>
+    </div>
+  </section>
+
+  <!-- 11b -->
+  <section class="slide">
+    <div class="tag">Молия · тахминий</div>
+    <h2><span class="bar"></span>Бюджет ва аъзолик бадали</h2>
+    <p style="font-size:1.25vw;color:var(--muted);margin-bottom:.6vh">1-йил · 100 аъзо · бино ва лаборатория ижара · платформа тайёр (QQMIQ)</p>
+    <div class="stat">
+      <div><div class="n">~1.7<span style="font-size:1.5vw"> млрд</span></div><div class="l">йиллик харажат</div></div>
+      <div><div class="n">~2.3<span style="font-size:1.5vw"> млрд</span></div><div class="l">даромад (бадал+комиссия+давлат)</div></div>
+      <div><div class="n">~0.6<span style="font-size:1.5vw"> млрд</span></div><div class="l">профицит → захира/ўзаро кафиллик фонди</div></div>
+    </div>
+    <table style="margin-top:1.4vh">
+      <tr><th>Тоифа</th><th>Ойлик бадал</th><th>Йиллик</th><th>Овоз</th></tr>
+      <tr><td>Йирик / лангар</td><td>5 млн сўм</td><td>60 млн</td><td>≤15% (чекланган)</td></tr>
+      <tr><td>Ўрта</td><td>3 млн сўм</td><td>36 млн</td><td>тенг</td></tr>
+      <tr><td>Майда</td><td>1 млн сўм</td><td>12 млн</td><td>тенг</td></tr>
+      <tr><td>Ҳамкор (банк/университет)</td><td>—</td><td>тўламайди</td><td>овозсиз</td></tr>
+    </table>
+    <p style="margin-top:1.2vh;font-size:1.25vw;color:var(--accent)">⚖️ Бу — дастлабки тахминий ҳисоб. Якуний бадал миқдорини <b>Бошқарув кенгаши</b> белгилайди.</p>
+  </section>
+
+  <!-- 12 -->
+  <section class="slide">
+    <div class="tag">Йўл харитаси</div>
+    <h2><span class="bar"></span>Ташкил этиш босқичлари</h2>
+    <table>
+      <tr><th>Қадам</th><th>Муддат</th></tr>
+      <tr><td>Ташаббускорлар гуруҳи → манфаат анкетаси</td><td>0–4 ҳафта</td></tr>
+      <tr><td>Танишув учрашуви (ҳокимият + банк)</td><td>4–6 ҳафта</td></tr>
+      <tr><td>Устав лойиҳаси → таъсис йиғилиши</td><td>6–10 ҳафта</td></tr>
+      <tr><td>Юридик рўйхатдан ўтиш</td><td>10–13 ҳафта</td></tr>
+      <tr><td>Тезкор ғалабалар (умумий харид, лаборатория, ПҚ-365)</td><td>~6 ой</td></tr>
+      <tr><td>Савдо уйи (МЧЖ) + экспорт пилоти</td><td>6–9 ой</td></tr>
+    </table>
+  </section>
+
+  <!-- 13 -->
+  <section class="slide">
+    <div class="tag">Рисклар ва ечимлар</div>
+    <h2><span class="bar"></span>Асосий рисклар</h2>
+    <table>
+      <tr><th>Риск</th><th>Ечим</th></tr>
+      <tr><td>Йирик ўйинчи (CONCH) доминантлиги</td><td>Овоз чекови 15%, шаффоф нарх мажбурияти</td></tr>
+      <tr><td>Рақобатчилар ўртасида ишончсизлик</td><td>Нейтрал оператор, фақат агрегатланган маълумот, NDA</td></tr>
+      <tr><td>«Қоғоздаги уюшма» (фаолсизлик)</td><td>Биринчи 6 ойда аниқ тезкор ғалаба KPI лари</td></tr>
+      <tr><td>Антимонополия хавфи</td><td>Фақат харид/логистика, сотув нархига аралашмаслик</td></tr>
+      <tr><td>Давлат кўмагига боғлиқлик</td><td>Хизмат комиссияси орқали ўз даромади</td></tr>
+    </table>
+  </section>
+
+  <!-- 14 -->
+  <section class="slide">
+    <div class="tag">Стратегик истиқбол</div>
+    <h2><span class="bar"></span>Мега Альянс — ядро 3 лик</h2>
+    <div class="grid">
+      <div class="card"><span class="h">А. Ўз молиявий институти</span>Инвестиция фонди + лизинг + ўзаро кафиллик. <b>Mondragón:</b> Laboral Kutxa банки €31 млрд + Lagun Aro фонди €7.5 млрд аъзоларга кредит/лизинг беради.</div>
+      <div class="card"><span class="h">Б. Ўз саноат зонаси</span>Умумий газ, электр, логистика; импорт ўрнини босувчи янги заводлар (ПҚ-139 + ЭИЗ). <b>Mondragón «Саноат» соҳаси — 81 кооператив.</b></div>
+      <div class="card"><span class="h">В. Вертикал + билим</span>«Материалдан тайёр биногача» (İMSAD «соябон») + <b>Mondragón университети + Otalora + 12 R&D маркази</b> (700+ тадқиқотчи).</div>
+    </div>
+    <p style="margin-top:2vh;font-size:1.4vw;color:var(--muted)">Молия принципи (Mondragón): йиллик <b>профицит → марказий фонд</b> (фойданинг ~10%и) → янги корхона, экспорт, R&D. Қўшимча: B2B marketplace · бренд франшиза · қўшма корхоналар (JV).</p>
+  </section>
+
+  <!-- 14b -->
+  <section class="slide">
+    <div class="tag">Орқага интеграция</div>
+    <h2><span class="bar"></span>Ҳар соҳа ўз хом ашёсини биргаликда ишлаб чиқаради<svg class="t-ico"><use href="#ico-factory"/></svg></h2>
+    <p style="font-size:1.2vw;color:var(--muted);margin-bottom:.5vh">Аъзо — ҳам мижоз, ҳам эга. Хом ашёни ўзи ишлаб чиқарса: монополист/импорт маржаси ичкарида қолади, талаб кафолатланган (риск паст), таъминот узилмайди.</p>
+    <table style="font-size:1.18vw;margin-top:.3vh">
+      <tr><th>Соҳа</th><th>Ҳозир (харид / импорт)</th><th>Биргаликда ишлаб чиқариш</th><th>Афзаллик</th></tr>
+      <tr><td>Эшик-ром, профиль (85+18)</td><td>Алюмин / ПВХ профиль — импорт</td><td>Профиль экструзия линияси</td><td>Профиль = таннарх 50–60%; импорт ўрнини босиш</td></tr>
+      <tr><td>Бетон (221)</td><td>Цемент (CONCH 94.9%), инерт</td><td>Цемент помол станцияси + инерт кони</td><td>Цемент = 50–60%; монополиядан озод</td></tr>
+      <tr><td>Микрокальцит / бўр (90)</td><td>Оҳактош</td><td>Умумий оҳактош кони</td><td>1 кон → 90 корхонага хом ашё (261 млн т захира)</td></tr>
+      <tr><td>Ғишт, блок (16+36)</td><td>Лой, газ</td><td>Умумий лой кони + газ лимити</td><td>Энергия 30–40%; узлуксизлик</td></tr>
+      <tr><td>Қуруқ аралашма, бўёқ</td><td>Гипс, кимё, тўлдиргич</td><td>Гипс кони + тўлдиргич (симбиоз)</td><td>18.7 млн т гипс захираси</td></tr>
+    </table>
+    <p style="margin-top:1vh;font-size:1.18vw;color:var(--accent)">▸ Калундборг симбиози: бир соҳа чиқиндиси → бошқасига хом ашё (тош чанги → тўлдиргич). Босқич: арзон конлар → помол/экструзия линиялари → JV заводлар (ПҚ-139 + ЭИЗ).</p>
+  </section>
+
+  <!-- 15 -->
+  <section class="slide">
+    <div class="tag">Стратегик истиқбол</div>
+    <h2><span class="bar"></span>Миқёс босқичлари</h2>
+    <table>
+      <tr><th>Босқич</th><th>Миқёс</th><th>Асосий қадам</th></tr>
+      <tr><td>1. Вилоят уюшмаси</td><td>Қашқадарё</td><td>Рўйхат, 15 хизмат, тезкор ғалабалар</td></tr>
+      <tr><td>2. Кластер + Савдо уйи</td><td>Қашқадарё</td><td>ПҚ-139 кластер, МЧЖ тижорат, саноат зонаси пилот</td></tr>
+      <tr><td>3. Мега Альянс</td><td>Вилоят → республика</td><td>Молиявий институт + технопарк + вертикал экотизим</td></tr>
+      <tr><td>4. Минтақавий ҳаб</td><td>Марказий Осиё / Афғонистон</td><td>Экспорт маркази (Термиз), миллий тармоқ, JV заводлар</td></tr>
+    </table>
+  </section>
+
+  <!-- 16 -->
+  <section class="slide center">
+    <div class="tag">Чақириқ</div>
+    <h1 style="font-size:3.3vw">Бугун аъзо бўлинг —<br>биринчи улгуржи харидда қатнашинг</h1>
+    <p class="sub" style="margin-top:2.5vh">Анкетани тўлдиринг · Алоқа: ____________________ · Тел: __________</p>
+  </section>
+
+</div>
+
+<div class="counter"><span id="cur">1</span> / <span id="tot">16</span></div>
+<div class="nav">
+  <button onclick="go(-1)">‹ Олдинги</button>
+  <button onclick="go(1)">Кейинги ›</button>
+</div>
+
+<script>
+  const slides=[...document.querySelectorAll('.slide')];
+  let i=0; const tot=slides.length;
+  document.getElementById('tot').textContent=tot;
+  function show(n){
+    i=Math.max(0,Math.min(tot-1,n));
+    slides.forEach((s,k)=>s.classList.toggle('active',k===i));
+    document.getElementById('cur').textContent=i+1;
+    document.getElementById('bartrack').style.width=((i+1)/tot*100)+'%';
+  }
+  function go(d){show(i+d)}
+  document.addEventListener('keydown',e=>{
+    if(['ArrowRight','PageDown',' '].includes(e.key))go(1);
+    if(['ArrowLeft','PageUp'].includes(e.key))go(-1);
+    if(e.key==='Home')show(0);
+    if(e.key==='End')show(tot-1);
+    if(e.key==='f'||e.key==='F'){document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();}
+  });
+  show(0);
+</script>
+</body>
+</html>
